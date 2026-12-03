@@ -1,0 +1,32 @@
+
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python temporary files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter notebooks (not accepted for submission)
+*.ipynb
+
+# Plot files (not required for submission)
+*.png
+*.jpg
+*.jpeg
+*.svg
+
+# Environment secrets
+.env
+.env.*
+
+# Generated temporary storage
+chroma_store/
+logs/predictions.jsonl
+
+# Editor and operating system files
+.vscode/
+.DS_Store
+Thumbs.db
