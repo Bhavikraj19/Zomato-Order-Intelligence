@@ -1,0 +1,14 @@
+{
+    "best_parameters": {
+        "model__n_estimators": 500,
+        "model__min_samples_split": 10,
+        "model__min_samples_leaf": 2,
+        "model__max_features": 0.7,
+        "model__max_depth": 15
+    },
+    "best_cv_rmse": 5.32295259095944,
+    "validation_rmse": 5.215124604872506,
+    "number_of_configurations": 20,
+    "cross_validation_folds": 5,
+    "random_state": 42
+}

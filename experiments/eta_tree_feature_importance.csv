@@ -1,0 +1,153 @@
+model,importance_type,feature,importance
+Random Forest,impurity,numeric__order_value_inr,0.010864530692000057
+Random Forest,impurity,numeric__distance_km,0.6302157157102503
+Random Forest,impurity,numeric__prep_time_min,0.14685379627779047
+Random Forest,impurity,numeric__rider_load,0.02822700714892476
+Random Forest,impurity,numeric__rating,0.007060469694845393
+Random Forest,impurity,numeric__avg_prep_min,0.01742128561362848
+Random Forest,impurity,numeric__hour,0.0033713242438203443
+Random Forest,impurity,numeric__is_peak_hour,0.021813151629984418
+Random Forest,impurity,numeric__hour_sin,0.003914429280090875
+Random Forest,impurity,numeric__hour_cos,0.003495991310332412
+Random Forest,impurity,numeric__restaurant_order_count,0.009048846706011904
+Random Forest,impurity,numeric__is_rain,0.009766771791973402
+Random Forest,impurity,numeric__distance_rain_interaction,0.05579105893675632
+Random Forest,impurity,categorical__city_Bengaluru,0.0012214009073107475
+Random Forest,impurity,categorical__city_Delhi,0.0011762896871101041
+Random Forest,impurity,categorical__city_Hyderabad,0.001069478049762092
+Random Forest,impurity,categorical__city_Mumbai,0.001275702147053456
+Random Forest,impurity,categorical__city_Pune,0.0012272381572699471
+Random Forest,impurity,categorical__items_1,0.00041083408995381605
+Random Forest,impurity,categorical__items_2,0.0008886050065477062
+Random Forest,impurity,categorical__items_3,0.0009550975832003739
+Random Forest,impurity,categorical__items_4,0.000970129644069589
+Random Forest,impurity,categorical__items_5,0.0010064130522075805
+Random Forest,impurity,categorical__items_6,0.0008716615718298143
+Random Forest,impurity,categorical__items_25,0.0
+Random Forest,impurity,categorical__items_26,0.0
+Random Forest,impurity,categorical__items_27,0.0
+Random Forest,impurity,categorical__items_28,0.0
+Random Forest,impurity,categorical__items_29,0.0
+Random Forest,impurity,categorical__items_30,0.0
+Random Forest,impurity,categorical__items_31,1.8840677442074882e-07
+Random Forest,impurity,categorical__items_32,2.682269265987732e-07
+Random Forest,impurity,categorical__items_33,0.0
+Random Forest,impurity,categorical__items_34,0.0
+Random Forest,impurity,categorical__items_35,0.0
+Random Forest,impurity,categorical__items_36,0.0
+Random Forest,impurity,categorical__items_37,0.0
+Random Forest,impurity,categorical__items_38,0.0
+Random Forest,impurity,categorical__items_39,0.0
+Random Forest,impurity,categorical__weather_clear,0.0075082779444321564
+Random Forest,impurity,categorical__weather_heavy_rain,0.011921369017993797
+Random Forest,impurity,categorical__weather_rain,0.0058877930999813284
+Random Forest,impurity,categorical__payment_mode_card,0.0011172552032884201
+Random Forest,impurity,categorical__payment_mode_cod,0.0010428440403280673
+Random Forest,impurity,categorical__payment_mode_upi,0.00149939637787278
+Random Forest,impurity,categorical__payment_mode_wallet,0.0006089575544448423
+Random Forest,impurity,categorical__promo_used_0,0.0008410329622241574
+Random Forest,impurity,categorical__promo_used_1,0.000847725565602212
+Random Forest,impurity,categorical__cuisine_Biryani,0.0010371330227018141
+Random Forest,impurity,categorical__cuisine_Chinese,0.0009864666527134296
+Random Forest,impurity,categorical__cuisine_Desserts,0.0010510658727026455
+Random Forest,impurity,categorical__cuisine_North Indian,0.0010347617158164319
+Random Forest,impurity,categorical__cuisine_Pizza,0.0009160039337089157
+Random Forest,impurity,categorical__cuisine_South Indian,0.0008599517899254782
+Random Forest,impurity,categorical__price_tier_1,0.0011522983073036504
+Random Forest,impurity,categorical__price_tier_2,0.0013297467435764672
+Random Forest,impurity,categorical__price_tier_3,0.0012125260668820056
+Random Forest,impurity,categorical__distance_band_long,6.470768321101961e-05
+Random Forest,impurity,categorical__distance_band_medium,9.91723653971345e-05
+Random Forest,impurity,categorical__distance_band_short,6.382851346783342e-05
+Random Forest,permutation,order_id,0.0
+Random Forest,permutation,customer_id,0.0
+Random Forest,permutation,restaurant_id,0.09741238903696932
+Random Forest,permutation,order_ts,0.8548844474531674
+Random Forest,permutation,city,0.006489871725741736
+Random Forest,permutation,items,-0.006097000997965019
+Random Forest,permutation,order_value_inr,0.005817099474215048
+Random Forest,permutation,distance_km,10.903268324549193
+Random Forest,permutation,prep_time_min,3.292510106772748
+Random Forest,permutation,rider_load,0.7648871606256421
+Random Forest,permutation,weather,2.534574995181731
+Random Forest,permutation,payment_mode,-0.001894528862515088
+Random Forest,permutation,promo_used,0.0014987843169590675
+Random Forest,permutation,cancelled,0.0
+Random Forest,permutation,refund_issued,0.0
+Random Forest,permutation,is_value_outlier,0.0
+XGBoost,gain,numeric__order_value_inr,0.0009664795943535864
+XGBoost,gain,numeric__distance_km,0.08670229464769363
+XGBoost,gain,numeric__prep_time_min,0.016746411100029945
+XGBoost,gain,numeric__rider_load,0.007638532668352127
+XGBoost,gain,numeric__rating,0.0009539261809550226
+XGBoost,gain,numeric__avg_prep_min,0.006078325677663088
+XGBoost,gain,numeric__hour,0.0011749501572921872
+XGBoost,gain,numeric__is_peak_hour,0.010726378299295902
+XGBoost,gain,numeric__hour_sin,0.000995959504507482
+XGBoost,gain,numeric__hour_cos,0.0010372872930020094
+XGBoost,gain,numeric__restaurant_order_count,0.0012104558991268277
+XGBoost,gain,numeric__is_rain,0.01975090429186821
+XGBoost,gain,numeric__distance_rain_interaction,0.020509421825408936
+XGBoost,gain,categorical__city_Bengaluru,0.0011129366466775537
+XGBoost,gain,categorical__city_Delhi,0.0008703183266334236
+XGBoost,gain,categorical__city_Hyderabad,0.0008074056822806597
+XGBoost,gain,categorical__city_Mumbai,0.0009964448399841785
+XGBoost,gain,categorical__city_Pune,0.0011017911601811647
+XGBoost,gain,categorical__items_1,0.000914985197596252
+XGBoost,gain,categorical__items_2,0.000982113997451961
+XGBoost,gain,categorical__items_3,0.0012151822447776794
+XGBoost,gain,categorical__items_4,0.001352754537947476
+XGBoost,gain,categorical__items_5,0.0007066960097290576
+XGBoost,gain,categorical__items_6,0.0009728475124575198
+XGBoost,gain,categorical__items_25,0.0
+XGBoost,gain,categorical__items_26,0.0
+XGBoost,gain,categorical__items_27,0.0
+XGBoost,gain,categorical__items_28,0.0006614853627979755
+XGBoost,gain,categorical__items_29,0.0
+XGBoost,gain,categorical__items_30,0.0
+XGBoost,gain,categorical__items_31,0.0
+XGBoost,gain,categorical__items_32,0.0
+XGBoost,gain,categorical__items_33,0.0
+XGBoost,gain,categorical__items_34,0.0
+XGBoost,gain,categorical__items_35,0.0
+XGBoost,gain,categorical__items_36,0.0
+XGBoost,gain,categorical__items_37,0.0
+XGBoost,gain,categorical__items_38,0.000580422580242157
+XGBoost,gain,categorical__items_39,0.0
+XGBoost,gain,categorical__weather_clear,0.010197892785072327
+XGBoost,gain,categorical__weather_heavy_rain,0.011254142969846725
+XGBoost,gain,categorical__weather_rain,0.007341181859374046
+XGBoost,gain,categorical__payment_mode_card,0.0010020250920206308
+XGBoost,gain,categorical__payment_mode_cod,0.0008679204620420933
+XGBoost,gain,categorical__payment_mode_upi,0.0008580058929510415
+XGBoost,gain,categorical__payment_mode_wallet,0.0012027438497170806
+XGBoost,gain,categorical__promo_used_0,0.000859122141264379
+XGBoost,gain,categorical__promo_used_1,0.000902665953617543
+XGBoost,gain,categorical__cuisine_Biryani,0.0007928969571366906
+XGBoost,gain,categorical__cuisine_Chinese,0.0010039020562544465
+XGBoost,gain,categorical__cuisine_Desserts,0.0010040669003501534
+XGBoost,gain,categorical__cuisine_North Indian,0.0008550971979275346
+XGBoost,gain,categorical__cuisine_Pizza,0.0008188261999748647
+XGBoost,gain,categorical__cuisine_South Indian,0.0009520665626041591
+XGBoost,gain,categorical__price_tier_1,0.0007479877676814795
+XGBoost,gain,categorical__price_tier_2,0.0008393398602493107
+XGBoost,gain,categorical__price_tier_3,0.0013145223492756486
+XGBoost,gain,categorical__distance_band_long,0.488951176404953
+XGBoost,gain,categorical__distance_band_medium,0.18352212011814117
+XGBoost,gain,categorical__distance_band_short,0.09794566035270691
+XGBoost,permutation,order_id,0.0
+XGBoost,permutation,customer_id,0.0
+XGBoost,permutation,restaurant_id,0.2364939799022645
+XGBoost,permutation,order_ts,0.9838176052077406
+XGBoost,permutation,city,0.010446500339465637
+XGBoost,permutation,items,-0.006115744366416287
+XGBoost,permutation,order_value_inr,0.0003821389313246826
+XGBoost,permutation,distance_km,11.02647722865084
+XGBoost,permutation,prep_time_min,2.9934647933090033
+XGBoost,permutation,rider_load,1.1015752685146514
+XGBoost,permutation,weather,2.6966376554708846
+XGBoost,permutation,payment_mode,0.0008780576186946832
+XGBoost,permutation,promo_used,0.0011445150357586088
+XGBoost,permutation,cancelled,0.0
+XGBoost,permutation,refund_issued,0.0
+XGBoost,permutation,is_value_outlier,0.0

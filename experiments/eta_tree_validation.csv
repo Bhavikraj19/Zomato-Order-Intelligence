@@ -1,0 +1,5 @@
+model,validation_rmse,oob_rmse,best_iteration
+Linear Regression,4.792276711117059,,
+Lasso,4.7801527121057665,,
+Random Forest,5.255889699711853,5.297572879933638,
+XGBoost,4.968393245494758,,192.0

@@ -1,0 +1,81 @@
+{
+    "selected_model": "ElasticNet",
+    "parameters": {
+        "alpha": 0.01,
+        "l1_ratio": 0.9,
+        "max_iter": 20000
+    },
+    "validation_rmse": 4.779343,
+    "cross_validation_rmse_mean": 4.807462,
+    "cross_validation_rmse_std": 0.134028,
+    "test_metrics": {
+        "rmse": 4.917335601389907,
+        "mae": 3.5314184870746157,
+        "r2": 0.8888443598525136
+    },
+    "baseline_test_metrics": {
+        "rmse": 14.749624085190185,
+        "mae": 11.361671228859297,
+        "r2": -7.762137640887623e-05
+    },
+    "random_forest_test_metrics": {
+        "rmse": 5.34324841538885,
+        "mae": 3.9306384203879077,
+        "r2": 0.8687550696337459
+    },
+    "residual_summary": {
+        "mean": -0.04473414854566097,
+        "std": 4.9181602696928906
+    },
+    "city_rmse": [
+        {
+            "city": "Bengaluru",
+            "rows": 518,
+            "rmse": 4.623959807903209
+        },
+        {
+            "city": "Delhi",
+            "rows": 450,
+            "rmse": 4.734335594637282
+        },
+        {
+            "city": "Hyderabad",
+            "rows": 426,
+            "rmse": 4.928445759717626
+        },
+        {
+            "city": "Mumbai",
+            "rows": 525,
+            "rmse": 4.82118751191339
+        },
+        {
+            "city": "Pune",
+            "rows": 473,
+            "rmse": 5.465053684824702
+        }
+    ],
+    "distance_rmse": [
+        {
+            "distance_band": "short",
+            "rows": 950,
+            "rmse": 3.59666341405816
+        },
+        {
+            "distance_band": "medium",
+            "rows": 1132,
+            "rmse": 4.302159749189211
+        },
+        {
+            "distance_band": "long",
+            "rows": 219,
+            "rmse": 5.788997729836271
+        },
+        {
+            "distance_band": "missing",
+            "rows": 91,
+            "rmse": 13.771637338337408
+        }
+    ],
+    "model_size_mb": 0.008767127990722656,
+    "model_sha256": "3444dc19f013ef5902a3372bc947f6fd47174cd21b72a32e0445b0c18b57bb76"
+}

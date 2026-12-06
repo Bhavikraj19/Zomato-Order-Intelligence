@@ -1,0 +1,4 @@
+model,best_params,cv_rmse_mean,zero_coefficients
+Lasso,{'model__alpha': np.float64(0.01)},4.79243127467811,26
+ElasticNet,"{'model__alpha': np.float64(0.01), 'model__l1_ratio': 0.9}",4.794219098458621,25
+Ridge,{'model__alpha': np.float64(10.0)},4.797125351696211,0
