@@ -1,0 +1,3 @@
+model,train_pr_auc,test_pr_auc,test_roc_auc,tree_depth,leaf_nodes
+Full Decision Tree,1.0,0.09608167825282199,0.5894099374456746,57,967
+Pruned Decision Tree,0.22566828368109185,0.18685199196770846,0.7389988458085752,5,28

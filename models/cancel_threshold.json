@@ -1,0 +1,8 @@
+{
+    "model": "Default Logistic Regression",
+    "threshold": 0.12,
+    "false_negative_cost_inr": 120,
+    "false_positive_cost_inr": 15,
+    "cost_per_1000_orders_inr": 5809.991638795987,
+    "method": "5-fold out-of-fold predictions on training data only"
+}
