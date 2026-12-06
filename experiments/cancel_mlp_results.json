@@ -9,6 +9,13 @@
         "ReLU",
         "Linear(32, 1)"
     ],
+    "parameter_count": {
+        "linear_parameters": 580481,
+        "batchnorm_parameters": 192,
+        "formula_count": 580673,
+        "pytorch_count": 580673,
+        "assertion_passed": true
+    },
     "training_configuration": {
         "random_state": 42,
         "validation_size": 0.2,
@@ -19,8 +26,9 @@
         "learning_rate": 0.001,
         "weight_decay": 0.0001,
         "positive_class_weight": 14.27744510978044,
-        "best_epoch": 5,
-        "best_validation_pr_auc": 0.24481941939480617
+        "best_epoch": 4,
+        "best_validation_pr_auc": 0.2622118055410134,
+        "early_stopping_trigger": "Stopped at epoch 12: validation PR-AUC did not improve for 8 consecutive epochs."
     },
     "selected_threshold": 0.12,
     "reload_verification": {
@@ -54,31 +62,31 @@
     },
     "stage3_pytorch_mlp": {
         "threshold": 0.12,
-        "accuracy": 0.6295986622073578,
-        "precision": 0.12227979274611399,
-        "recall": 0.7515923566878981,
-        "f1": 0.2103386809269162,
-        "pr_auc": 0.24183640537872667,
-        "roc_auc": 0.7475484119180952,
+        "accuracy": 0.6622073578595318,
+        "precision": 0.12195121951219512,
+        "recall": 0.6687898089171974,
+        "f1": 0.206286836935167,
+        "pr_auc": 0.2459674862649661,
+        "roc_auc": 0.733837757733795,
         "confusion_matrix": [
             [
-                1388,
-                847
+                1479,
+                756
             ],
             [
-                39,
-                118
+                52,
+                105
             ]
         ],
-        "tn": 1388,
-        "fp": 847,
-        "fn": 39,
-        "tp": 118,
-        "total_cost_inr": 17385,
-        "cost_per_1000_orders_inr": 7267.976588628762
+        "tn": 1479,
+        "fp": 756,
+        "fn": 52,
+        "tp": 105,
+        "total_cost_inr": 17580,
+        "cost_per_1000_orders_inr": 7349.498327759197
     },
     "recommended_model": "Stage 2 Logistic Regression",
-    "recommendation": "The Stage 2 Logistic Regression remains the preferred model because the PyTorch MLP did not improve test PR-AUC. The MLP demonstrates a neural-network alternative, but added complexity is not justified by the current results. The MLP was trained using a stratified validation split, early stopping and class-weighted loss. Its saved model also passed reload verification. The test set was used only for final evaluation and comparison.",
+    "recommendation": "Stage 2 Logistic Regression remains preferred because the MLP did not improve test PR-AUC. Logistic Regression is simpler and more interpretable, and the MLP's added complexity is not justified by the current results. Operating costs should also be considered alongside recall and precision. The test set was used only for final comparison.",
     "files": {
         "model": "models\\cancel_mlp.pt",
         "training_log": "experiments\\cancel_mlp_training_log.csv"

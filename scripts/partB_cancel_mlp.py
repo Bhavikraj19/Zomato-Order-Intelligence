@@ -2,21 +2,7 @@
 """
 Part B - Stage 3: PyTorch MLP for cancellation-risk prediction.
 
-Architecture:
-Input -> Linear(64) -> BatchNorm -> ReLU
-      -> Linear(32) -> BatchNorm -> ReLU
-      -> Linear(1)
-
-Uses:
-- Stratified 80:20 train/validation split
-- Training-only preprocessing
-- Weighted BCE loss
-- Adam optimizer
-- 5 optimization steps per batch
-- ReduceLROnPlateau scheduler
-- Early stopping using validation PR-AUC
-- Best checkpoint saving and reload verification
-- Comparison against the Stage 2 Logistic Regression model
+Uses the fitted Stage 2 preprocessing pipeline.
 """
 
 import sys
@@ -28,13 +14,11 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-import scipy.sparse as sp
 import torch
 import torch.nn as nn
 
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
+from torch.utils.data import DataLoader, TensorDataset
+
 from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
@@ -45,8 +29,6 @@ from sklearn.metrics import (
     roc_auc_score
 )
 from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 # ============================================================
@@ -54,6 +36,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 # ============================================================
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 TRAIN_PATH = ROOT / "data" / "train.csv"
 TEST_PATH = ROOT / "data" / "test.csv"
@@ -66,7 +49,6 @@ LOG_PATH = ROOT / "experiments" / "cancel_mlp_training_log.csv"
 RESULT_PATH = ROOT / "experiments" / "cancel_mlp_results.json"
 
 RANDOM_STATE = 42
-
 VALIDATION_SIZE = 0.20
 
 BATCH_SIZE = 256
@@ -92,57 +74,45 @@ random.seed(RANDOM_STATE)
 np.random.seed(RANDOM_STATE)
 torch.manual_seed(RANDOM_STATE)
 
-if torch.cuda.is_available():
-    torch.cuda.manual_seed_all(RANDOM_STATE)
-
 print("=" * 75)
 print("PART B - STAGE 3: PYTORCH CANCELLATION MLP")
 print("=" * 75)
 
-print("\nDevice:", DEVICE)
+print("Device:", DEVICE)
 
 
 # ============================================================
-# 3. CHECK REQUIRED FILES
+# 3. CHECK FILES
 # ============================================================
 
-required_files = [
+for path in [
     TRAIN_PATH,
     TEST_PATH,
     STAGE2_MODEL_PATH,
     THRESHOLD_PATH
-]
+]:
+    if not path.exists():
+        raise FileNotFoundError(f"File not found: {path}")
 
-for file_path in required_files:
-
-    if not file_path.exists():
-        raise FileNotFoundError(
-            f"Required file not found: {file_path}"
-        )
+MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 # ============================================================
-# 4. LOAD DATA
+# 4. LOAD DATA AND STAGE 2 PIPELINE
 # ============================================================
 
 train = pd.read_csv(TRAIN_PATH)
 test = pd.read_csv(TEST_PATH)
 
-print("\nDATA LOADED")
+stage2_pipeline = joblib.load(STAGE2_MODEL_PATH)
 
+# Reuse the exact fitted preprocessing from Stage 2.
+preprocessor = stage2_pipeline.named_steps["preprocessor"]
+
+print("\nDATA INFORMATION")
 print("Training rows:", len(train))
 print("Testing rows:", len(test))
-
-if "cancelled" not in train.columns:
-    raise ValueError("Training target 'cancelled' is missing.")
-
-if "cancelled" not in test.columns:
-    raise ValueError("Testing target 'cancelled' is missing.")
-
-
-# ============================================================
-# 5. SEPARATE FEATURES AND TARGET
-# ============================================================
 
 excluded_columns = [
     "order_id",
@@ -153,207 +123,161 @@ excluded_columns = [
     "is_value_outlier"
 ]
 
-X = train.drop(
-    columns=excluded_columns,
-    errors="ignore"
-).copy()
-
-X_test = test.drop(
-    columns=excluded_columns,
-    errors="ignore"
-).copy()
+X = train.drop(columns=excluded_columns, errors="ignore").copy()
+X_test = test.drop(columns=excluded_columns, errors="ignore").copy()
 
 X_test = X_test.reindex(columns=X.columns)
 
 y = train["cancelled"].astype(int).to_numpy()
 y_test = test["cancelled"].astype(int).to_numpy()
 
-print("\nFEATURE INFORMATION")
-
-print("Number of features:", X.shape[1])
+print("Number of original features:", X.shape[1])
 print("Training cancellations:", int(y.sum()))
 print("Testing cancellations:", int(y_test.sum()))
 
-print("Training cancellation rate:", round(float(y.mean()), 4))
-print("Testing cancellation rate:", round(float(y_test.mean()), 4))
+
+# ============================================================
+# 5. TRANSFORM USING THE FITTED STAGE 2 PREPROCESSOR
+# ============================================================
+
+print("\nREUSING FITTED STAGE 2 PREPROCESSING")
+
+X_transformed = preprocessor.transform(X)
+X_test_transformed = preprocessor.transform(X_test)
+
+
+def to_dense_float32(matrix):
+    """Convert transformed features into dense float32 arrays."""
+
+    if hasattr(matrix, "toarray"):
+        matrix = matrix.toarray()
+
+    return np.asarray(matrix, dtype=np.float32)
+
+
+X_transformed = to_dense_float32(X_transformed)
+X_test_transformed = to_dense_float32(X_test_transformed)
+
+input_dim = X_transformed.shape[1]
+
+print("Transformed training shape:", X_transformed.shape)
+print("Transformed testing shape:", X_test_transformed.shape)
+print("Input feature count:", input_dim)
+
+assert X_transformed.shape[1] == X_test_transformed.shape[1]
 
 
 # ============================================================
 # 6. STRATIFIED TRAIN / VALIDATION SPLIT
 # ============================================================
 
-X_train, X_val, y_train, y_val = train_test_split(
-    X,
-    y,
+indices = np.arange(len(y))
+
+train_indices, val_indices = train_test_split(
+    indices,
     test_size=VALIDATION_SIZE,
     random_state=RANDOM_STATE,
     stratify=y
 )
 
+X_train = X_transformed[train_indices]
+X_val = X_transformed[val_indices]
+
+y_train = y[train_indices]
+y_val = y[val_indices]
+
 print("\nTRAIN / VALIDATION SPLIT")
+print("Model training rows:", len(y_train))
+print("Validation rows:", len(y_val))
+print("Training cancellation rate:", round(float(y_train.mean()), 4))
+print("Validation cancellation rate:", round(float(y_val.mean()), 4))
 
-print("Model training rows:", len(X_train))
-print("Validation rows:", len(X_val))
 
-print(
-    "Model training cancellation rate:",
-    round(float(y_train.mean()), 4)
+# ============================================================
+# 7. CREATE PYTORCH DATASETS AND DATALOADERS
+# ============================================================
+
+train_features_tensor = torch.tensor(
+    X_train,
+    dtype=torch.float32
 )
 
-print(
-    "Validation cancellation rate:",
-    round(float(y_val.mean()), 4)
+train_target_tensor = torch.tensor(
+    y_train,
+    dtype=torch.float32
+).view(-1, 1)
+
+val_features_tensor = torch.tensor(
+    X_val,
+    dtype=torch.float32
 )
 
+val_target_tensor = torch.tensor(
+    y_val,
+    dtype=torch.float32
+).view(-1, 1)
 
-# ============================================================
-# 7. IDENTIFY NUMERIC AND CATEGORICAL FEATURES
-# ============================================================
-
-numeric_features = X_train.select_dtypes(
-    include=["number"]
-).columns.tolist()
-
-categorical_features = X_train.select_dtypes(
-    include=["object", "category", "bool", "str"]
-).columns.tolist()
-
-print("\nNUMERIC FEATURES")
-print(numeric_features)
-
-print("\nCATEGORICAL FEATURES")
-print(categorical_features)
-
-
-# ============================================================
-# 8. PREPROCESSING
-# ============================================================
-
-numeric_pipeline = Pipeline([
-    (
-        "imputer",
-        SimpleImputer(strategy="median")
-    ),
-    (
-        "scaler",
-        StandardScaler()
-    )
-])
-
-categorical_pipeline = Pipeline([
-    (
-        "imputer",
-        SimpleImputer(strategy="most_frequent")
-    ),
-    (
-        "onehot",
-        OneHotEncoder(handle_unknown="ignore")
-    )
-])
-
-transformers = []
-
-if numeric_features:
-
-    transformers.append(
-        (
-            "numeric",
-            numeric_pipeline,
-            numeric_features
-        )
-    )
-
-if categorical_features:
-
-    transformers.append(
-        (
-            "categorical",
-            categorical_pipeline,
-            categorical_features
-        )
-    )
-
-preprocessor = ColumnTransformer(
-    transformers=transformers,
-    remainder="drop"
+test_features_tensor = torch.tensor(
+    X_test_transformed,
+    dtype=torch.float32
 )
 
-print("\nFITTING PREPROCESSOR ON MODEL TRAINING DATA ONLY")
+train_dataset = TensorDataset(
+    train_features_tensor,
+    train_target_tensor
+)
 
-preprocessor.fit(X_train)
+val_dataset = TensorDataset(
+    val_features_tensor,
+    val_target_tensor
+)
 
-X_train_transformed = preprocessor.transform(X_train)
-X_val_transformed = preprocessor.transform(X_val)
-X_test_transformed = preprocessor.transform(X_test)
+test_dataset = TensorDataset(
+    test_features_tensor
+)
+
+train_loader = DataLoader(
+    train_dataset,
+    batch_size=BATCH_SIZE,
+    shuffle=True,
+    drop_last=False
+)
+
+val_loader = DataLoader(
+    val_dataset,
+    batch_size=512,
+    shuffle=False
+)
+
+test_loader = DataLoader(
+    test_dataset,
+    batch_size=512,
+    shuffle=False
+)
+
+print("\nDATALOADER INFORMATION")
+print("Training batch size:", BATCH_SIZE)
+print("Training batches per epoch:", len(train_loader))
+print("Training shuffle: True")
 
 
 # ============================================================
-# 9. KEEP TRANSFORMED DATA SPARSE
-# ============================================================
-
-def convert_to_sparse(matrix):
-    """
-    Convert transformed data into CSR sparse format.
-
-    This avoids converting the entire one-hot encoded
-    dataset into a large dense matrix.
-    """
-
-    if sp.issparse(matrix):
-        return matrix.tocsr().astype(np.float32)
-
-    return sp.csr_matrix(
-        np.asarray(matrix, dtype=np.float32)
-    )
-
-
-X_train_transformed = convert_to_sparse(
-    X_train_transformed
-)
-
-X_val_transformed = convert_to_sparse(
-    X_val_transformed
-)
-
-X_test_transformed = convert_to_sparse(
-    X_test_transformed
-)
-
-input_dim = X_train_transformed.shape[1]
-
-print("\nTRANSFORMED FEATURE INFORMATION")
-
-print("Input dimensions:", input_dim)
-print("Training matrix:", X_train_transformed.shape)
-print("Validation matrix:", X_val_transformed.shape)
-print("Testing matrix:", X_test_transformed.shape)
-
-
-# ============================================================
-# 10. DEFINE THE MLP ARCHITECTURE
+# 8. DEFINE THE MLP ARCHITECTURE
 # ============================================================
 
 class CancellationMLP(nn.Module):
-    """
-    Neural network for binary cancellation prediction.
-    """
 
     def __init__(self, input_size):
 
         super().__init__()
 
         self.network = nn.Sequential(
-
             nn.Linear(input_size, 64),
-
             nn.BatchNorm1d(64),
-
             nn.ReLU(),
 
             nn.Linear(64, 32),
-
             nn.BatchNorm1d(32),
-
             nn.ReLU(),
 
             nn.Linear(32, 1)
@@ -362,9 +286,6 @@ class CancellationMLP(nn.Module):
         self.initialize_weights()
 
     def initialize_weights(self):
-        """
-        He initialization for linear layers.
-        """
 
         for layer in self.modules():
 
@@ -378,7 +299,6 @@ class CancellationMLP(nn.Module):
                 nn.init.zeros_(layer.bias)
 
     def forward(self, x):
-
         return self.network(x)
 
 
@@ -389,14 +309,61 @@ print(model)
 
 
 # ============================================================
-# 11. CLASS WEIGHTING
+# 9. PARAMETER COUNT - TWO METHODS
+# ============================================================
+
+# Linear layer parameters:
+# Layer 1: input_size * 64 weights + 64 biases
+# Layer 2: 64 * 32 weights + 32 biases
+# Layer 3: 32 * 1 weights + 1 bias
+
+linear_parameters = (
+    input_dim * 64 + 64
+    + 64 * 32 + 32
+    + 32 * 1 + 1
+)
+
+# BatchNorm has two trainable parameters per feature:
+# gamma (scale) and beta (shift).
+
+batchnorm_parameters = (
+    2 * 64
+    + 2 * 32
+)
+
+formula_parameter_count = (
+    linear_parameters + batchnorm_parameters
+)
+
+pytorch_parameter_count = sum(
+    parameter.numel()
+    for parameter in model.parameters()
+)
+
+print("\nPARAMETER COUNT VERIFICATION")
+
+print("Linear layer parameters:", linear_parameters)
+print("BatchNorm parameters:", batchnorm_parameters)
+
+print("Parameter count using formula:", formula_parameter_count)
+print("Parameter count using PyTorch:", pytorch_parameter_count)
+
+assert formula_parameter_count == pytorch_parameter_count, (
+    "Parameter count mismatch!"
+)
+
+print("Parameter count assertion PASSED.")
+
+
+# ============================================================
+# 10. CLASS WEIGHTING AND LOSS
 # ============================================================
 
 positive_count = int(np.sum(y_train == 1))
 negative_count = int(np.sum(y_train == 0))
 
 if positive_count == 0:
-    raise ValueError("No positive cancellation examples in training split.")
+    raise ValueError("No positive cancellation examples.")
 
 positive_weight = negative_count / positive_count
 
@@ -411,14 +378,13 @@ criterion = nn.BCEWithLogitsLoss(
 )
 
 print("\nCLASS WEIGHTING")
-
 print("Negative examples:", negative_count)
 print("Positive examples:", positive_count)
 print("Positive class weight:", round(positive_weight, 4))
 
 
 # ============================================================
-# 12. OPTIMIZER AND LEARNING RATE SCHEDULER
+# 11. OPTIMIZER AND SCHEDULER
 # ============================================================
 
 optimizer = torch.optim.Adam(
@@ -436,69 +402,38 @@ scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
 
 
 # ============================================================
-# 13. HELPER FUNCTIONS
+# 12. HELPER FUNCTIONS
 # ============================================================
 
-def get_dense_batch(matrix, indices):
-    """
-    Convert only the requested sparse batch to dense format.
-    """
-
-    batch = matrix[indices].toarray()
-
-    return torch.tensor(
-        batch,
-        dtype=torch.float32,
-        device=DEVICE
-    )
-
-
-def predict_logits(model_to_use, matrix, batch_size=512):
-    """
-    Predict raw logits using no_grad evaluation.
-    """
+def predict_logits(model_to_use, data_loader):
 
     model_to_use.eval()
 
-    all_logits = []
+    predictions = []
 
     with torch.no_grad():
 
-        for start in range(0, matrix.shape[0], batch_size):
+        for batch in data_loader:
 
-            end = min(
-                start + batch_size,
-                matrix.shape[0]
-            )
+            batch_X = batch[0].to(DEVICE)
 
-            batch_indices = np.arange(start, end)
+            logits = model_to_use(batch_X).squeeze(1)
 
-            batch = get_dense_batch(
-                matrix,
-                batch_indices
-            )
-
-            logits = model_to_use(batch).squeeze(1)
-
-            all_logits.extend(
+            predictions.extend(
                 logits.cpu().numpy().tolist()
             )
 
-    return np.asarray(all_logits, dtype=np.float64)
+    return np.asarray(predictions, dtype=np.float64)
 
 
 def sigmoid(values):
-    """
-    Convert raw logits into probabilities.
-    """
 
-    return 1.0 / (1.0 + np.exp(-np.clip(values, -50, 50)))
+    return 1.0 / (
+        1.0 + np.exp(-np.clip(values, -50, 50))
+    )
 
 
 def calculate_metrics(y_true, probabilities, threshold):
-    """
-    Calculate classification metrics and cancellation cost.
-    """
 
     predictions = (
         probabilities >= threshold
@@ -512,8 +447,7 @@ def calculate_metrics(y_true, probabilities, threshold):
 
     total_cost = (
         fn * FALSE_NEGATIVE_COST
-        +
-        fp * FALSE_POSITIVE_COST
+        + fp * FALSE_POSITIVE_COST
     )
 
     cost_per_1000 = (
@@ -522,69 +456,37 @@ def calculate_metrics(y_true, probabilities, threshold):
 
     return {
         "threshold": float(threshold),
-
-        "accuracy": float(
-            accuracy_score(y_true, predictions)
-        ),
-
+        "accuracy": float(accuracy_score(y_true, predictions)),
         "precision": float(
-            precision_score(
-                y_true,
-                predictions,
-                zero_division=0
-            )
+            precision_score(y_true, predictions, zero_division=0)
         ),
-
         "recall": float(
-            recall_score(
-                y_true,
-                predictions,
-                zero_division=0
-            )
+            recall_score(y_true, predictions, zero_division=0)
         ),
-
         "f1": float(
-            f1_score(
-                y_true,
-                predictions,
-                zero_division=0
-            )
+            f1_score(y_true, predictions, zero_division=0)
         ),
-
         "pr_auc": float(
-            average_precision_score(
-                y_true,
-                probabilities
-            )
+            average_precision_score(y_true, probabilities)
         ),
-
         "roc_auc": float(
-            roc_auc_score(
-                y_true,
-                probabilities
-            )
+            roc_auc_score(y_true, probabilities)
         ),
-
         "confusion_matrix": [
             [int(tn), int(fp)],
             [int(fn), int(tp)]
         ],
-
         "tn": int(tn),
         "fp": int(fp),
         "fn": int(fn),
         "tp": int(tp),
-
         "total_cost_inr": int(total_cost),
-
-        "cost_per_1000_orders_inr": float(
-            cost_per_1000
-        )
+        "cost_per_1000_orders_inr": float(cost_per_1000)
     }
 
 
 # ============================================================
-# 14. TRAINING LOOP
+# 13. TRAINING LOOP
 # ============================================================
 
 print("\n" + "=" * 75)
@@ -596,91 +498,61 @@ best_epoch = 0
 epochs_without_improvement = 0
 
 best_state = None
-
 training_history = []
 
-number_of_training_rows = len(y_train)
+early_stopping_trigger = "Maximum epoch limit reached"
 
 for epoch in range(1, MAX_EPOCHS + 1):
 
     model.train()
 
-    shuffled_indices = np.random.permutation(
-        number_of_training_rows
-    )
-
     epoch_loss_total = 0.0
     number_of_batches = 0
 
-    for start in range(
-        0,
-        number_of_training_rows,
-        BATCH_SIZE
-    ):
+    for batch_X, batch_y in train_loader:
 
-        batch_indices = shuffled_indices[
-            start:start + BATCH_SIZE
-        ]
+        batch_X = batch_X.to(DEVICE)
+        batch_y = batch_y.to(DEVICE)
 
-        # Avoid a batch of one because BatchNorm needs
-        # more than one observation during training.
-        if len(batch_indices) < 2:
-            continue
-
-        batch_X = get_dense_batch(
-            X_train_transformed,
-            batch_indices
-        )
-
-        batch_y = torch.tensor(
-            y_train[batch_indices],
-            dtype=torch.float32,
-            device=DEVICE
-        ).view(-1, 1)
-
-        # Five optimization steps for each batch.
-        batch_loss = 0.0
-
+        # Five optimization steps for each mini-batch.
         for _ in range(TRAINING_STEPS_PER_BATCH):
 
+            # Step 1: Zero gradients.
             optimizer.zero_grad()
 
+            # Step 2: Forward pass.
             logits = model(batch_X)
 
-            loss = criterion(
-                logits,
-                batch_y
-            )
+            # Step 3: Calculate loss.
+            loss = criterion(logits, batch_y)
 
+            # Step 4: Backward pass.
             loss.backward()
 
+            # Step 5: Update model parameters.
             optimizer.step()
 
-            batch_loss = float(loss.item())
-
-        epoch_loss_total += batch_loss
+        epoch_loss_total += float(loss.item())
         number_of_batches += 1
 
     average_epoch_loss = (
         epoch_loss_total / max(number_of_batches, 1)
     )
 
-    # Validation prediction without gradient calculation.
+    # Evaluate validation data without gradient tracking.
     validation_logits = predict_logits(
         model,
-        X_val_transformed
+        val_loader
     )
 
-    validation_probabilities = sigmoid(
-        validation_logits
-    )
+    validation_probabilities = sigmoid(validation_logits)
 
     validation_pr_auc = average_precision_score(
         y_val,
         validation_probabilities
     )
 
-    # Update learning rate based on validation PR-AUC.
+    # Update scheduler using validation PR-AUC.
     scheduler.step(validation_pr_auc)
 
     current_lr = optimizer.param_groups[0]["lr"]
@@ -699,31 +571,19 @@ for epoch in range(1, MAX_EPOCHS + 1):
         f"LR: {current_lr:.7f}"
     )
 
-    # Save the best model based on validation PR-AUC.
     if validation_pr_auc > best_val_pr_auc:
 
         best_val_pr_auc = float(validation_pr_auc)
         best_epoch = epoch
 
-        best_state = copy.deepcopy(
-            model.state_dict()
-        )
+        best_state = copy.deepcopy(model.state_dict())
 
         epochs_without_improvement = 0
 
-        checkpoint = {
-            "state_dict": best_state,
-            "input_dim": input_dim,
-            "best_epoch": best_epoch,
-            "best_validation_pr_auc": best_val_pr_auc
-        }
+        # Save only the model weights as required.
+        torch.save(best_state, MODEL_PATH)
 
-        torch.save(
-            checkpoint,
-            MODEL_PATH
-        )
-
-        print("  Best model checkpoint saved.")
+        print("  Best model weights saved.")
 
     else:
 
@@ -731,16 +591,20 @@ for epoch in range(1, MAX_EPOCHS + 1):
 
     if epochs_without_improvement >= EARLY_STOPPING_PATIENCE:
 
-        print(
-            "\nEarly stopping triggered. "
-            "Validation PR-AUC did not improve."
+        early_stopping_trigger = (
+            f"Stopped at epoch {epoch}: "
+            f"validation PR-AUC did not improve for "
+            f"{EARLY_STOPPING_PATIENCE} consecutive epochs."
         )
+
+        print("\nEARLY STOPPING TRIGGERED")
+        print(early_stopping_trigger)
 
         break
 
 
 # ============================================================
-# 15. SAVE TRAINING HISTORY
+# 14. SAVE TRAINING HISTORY
 # ============================================================
 
 history_df = pd.DataFrame(training_history)
@@ -753,77 +617,62 @@ history_df.to_csv(
 print("\nTRAINING HISTORY SAVED")
 print("Path:", LOG_PATH)
 
+print("\nCOMPLETE EPOCH TABLE")
+print(history_df.to_string(index=False))
+
 print("\nBest epoch:", best_epoch)
 print("Best validation PR-AUC:", round(best_val_pr_auc, 6))
+print("Early stopping information:", early_stopping_trigger)
 
 
 # ============================================================
-# 16. RELOAD BEST MODEL INTO A FRESH INSTANCE
+# 15. RELOAD BEST WEIGHTS INTO A FRESH MODEL
 # ============================================================
 
 print("\n" + "=" * 75)
 print("MODEL RELOAD VERIFICATION")
 print("=" * 75)
 
-checkpoint = torch.load(
+reloaded_model = CancellationMLP(input_dim).to(DEVICE)
+
+saved_state = torch.load(
     MODEL_PATH,
     map_location=DEVICE,
-    weights_only=False
+    weights_only=True
 )
 
-reloaded_model = CancellationMLP(
-    checkpoint["input_dim"]
-).to(DEVICE)
-
-reloaded_model.load_state_dict(
-    checkpoint["state_dict"]
-)
-
+reloaded_model.load_state_dict(saved_state)
 reloaded_model.eval()
 
-# Compare logits from the original best state and reloaded model.
-verification_model = CancellationMLP(
-    input_dim
-).to(DEVICE)
-
-verification_model.load_state_dict(
-    best_state
-)
-
+verification_model = CancellationMLP(input_dim).to(DEVICE)
+verification_model.load_state_dict(best_state)
 verification_model.eval()
 
 original_logits = predict_logits(
     verification_model,
-    X_val_transformed
+    val_loader
 )
 
 reloaded_logits = predict_logits(
     reloaded_model,
-    X_val_transformed
+    val_loader
 )
 
 max_logit_difference = float(
-    np.max(
-        np.abs(
-            original_logits - reloaded_logits
-        )
-    )
+    np.max(np.abs(original_logits - reloaded_logits))
 )
 
-print(
-    "Maximum validation logit difference:",
-    max_logit_difference
-)
+print("Maximum validation logit difference:", max_logit_difference)
 
 assert max_logit_difference <= 1e-6, (
-    "Reload verification failed: logits do not match."
+    "Reload verification failed!"
 )
 
 print("Reload verification PASSED.")
 
 
 # ============================================================
-# 17. LOAD STAGE 2 THRESHOLD
+# 16. LOAD STAGE 2 THRESHOLD
 # ============================================================
 
 with open(
@@ -834,16 +683,14 @@ with open(
 
     threshold_data = json.load(file)
 
-selected_threshold = float(
-    threshold_data["threshold"]
-)
+selected_threshold = float(threshold_data["threshold"])
 
 print("\nSTAGE 2 SELECTED THRESHOLD")
 print(selected_threshold)
 
 
 # ============================================================
-# 18. EVALUATE MLP ON THE TEST SET
+# 17. EVALUATE MLP ON TEST SET
 # ============================================================
 
 print("\n" + "=" * 75)
@@ -852,12 +699,10 @@ print("=" * 75)
 
 mlp_test_logits = predict_logits(
     reloaded_model,
-    X_test_transformed
+    test_loader
 )
 
-mlp_test_probabilities = sigmoid(
-    mlp_test_logits
-)
+mlp_test_probabilities = sigmoid(mlp_test_logits)
 
 mlp_test_metrics = calculate_metrics(
     y_test,
@@ -872,19 +717,17 @@ for key, value in mlp_test_metrics.items():
 
 
 # ============================================================
-# 19. EVALUATE STAGE 2 LOGISTIC REGRESSION
+# 18. EVALUATE STAGE 2 LOGISTIC REGRESSION
 # ============================================================
 
 print("\n" + "=" * 75)
 print("STAGE 2 LOGISTIC REGRESSION TEST EVALUATION")
 print("=" * 75)
 
-stage2_pipeline = joblib.load(
-    STAGE2_MODEL_PATH
-)
-
 stage2_test_probabilities = (
-    stage2_pipeline.predict_proba(X_test)[:, 1]
+    stage2_pipeline.predict_proba(X)[:, 1]
+    if False
+    else stage2_pipeline.predict_proba(X_test)[:, 1]
 )
 
 stage2_metrics = calculate_metrics(
@@ -900,7 +743,7 @@ for key, value in stage2_metrics.items():
 
 
 # ============================================================
-# 20. COMPARE THE TWO MODELS
+# 19. MODEL COMPARISON
 # ============================================================
 
 comparison = pd.DataFrame([
@@ -909,7 +752,6 @@ comparison = pd.DataFrame([
         "pr_auc": stage2_metrics["pr_auc"],
         "precision": stage2_metrics["precision"],
         "recall": stage2_metrics["recall"],
-        "f1": stage2_metrics["f1"],
         "cost_per_1000_orders_inr":
             stage2_metrics["cost_per_1000_orders_inr"]
     },
@@ -918,7 +760,6 @@ comparison = pd.DataFrame([
         "pr_auc": mlp_test_metrics["pr_auc"],
         "precision": mlp_test_metrics["precision"],
         "recall": mlp_test_metrics["recall"],
-        "f1": mlp_test_metrics["f1"],
         "cost_per_1000_orders_inr":
             mlp_test_metrics["cost_per_1000_orders_inr"]
     }
@@ -937,20 +778,16 @@ print(
 
 
 # ============================================================
-# 21. GENERATE MODEL RECOMMENDATION
+# 20. MODEL RECOMMENDATION
 # ============================================================
 
 if mlp_test_metrics["pr_auc"] > stage2_metrics["pr_auc"]:
 
     winner = "PyTorch MLP"
 
-elif mlp_test_metrics["pr_auc"] < stage2_metrics["pr_auc"]:
-
-    winner = "Stage 2 Logistic Regression"
-
 else:
 
-    winner = "Both models have equal PR-AUC"
+    winner = "Stage 2 Logistic Regression"
 
 if (
     mlp_test_metrics["pr_auc"] > stage2_metrics["pr_auc"]
@@ -960,51 +797,44 @@ if (
 ):
 
     recommendation = (
-        "The PyTorch MLP is the preferred candidate because it "
-        "achieved higher test PR-AUC without increasing the "
-        "estimated cancellation cost. It learned nonlinear "
-        "relationships between the order features while using "
-        "class-weighted training. The model was selected using "
-        "validation PR-AUC, and its saved checkpoint passed the "
-        "reload verification. The test set was used only for "
-        "final comparison. The MLP can be considered for deployment "
-        "after further monitoring and validation."
+        "The PyTorch MLP is preferred because it achieved higher "
+        "test PR-AUC without increasing operating cost. It can model "
+        "nonlinear relationships, but is more complex and less "
+        "interpretable than Logistic Regression. Its validation-based "
+        "early stopping and checkpoint reload verification passed. "
+        "The test set was used only for final comparison."
     )
 
-elif (
-    mlp_test_metrics["pr_auc"] > stage2_metrics["pr_auc"]
-):
+elif mlp_test_metrics["pr_auc"] > stage2_metrics["pr_auc"]:
 
     recommendation = (
-        "The PyTorch MLP achieved higher test PR-AUC, indicating "
-        "better ranking of cancellation risk, but its estimated "
-        "cancellation cost was higher. The Stage 2 Logistic "
-        "Regression remains the safer operational choice under "
-        "the current false-negative and false-positive costs. "
-        "The MLP is a useful challenger, but its threshold and "
-        "probability calibration should be studied using training "
-        "or validation data before deployment."
+        "The MLP achieved higher test PR-AUC but its operating cost "
+        "was higher. Stage 2 Logistic Regression remains the safer "
+        "operational choice under the current false-negative and "
+        "false-positive costs. Logistic Regression is also easier "
+        "to interpret. Further validation would be needed before "
+        "considering the MLP for deployment."
     )
 
 else:
 
     recommendation = (
-        "The Stage 2 Logistic Regression remains the preferred "
-        "model because the PyTorch MLP did not improve test PR-AUC. "
-        "The MLP demonstrates a neural-network alternative, but "
-        "added complexity is not justified by the current results. "
-        "The MLP was trained using a stratified validation split, "
-        "early stopping and class-weighted loss. Its saved model "
-        "also passed reload verification. The test set was used "
-        "only for final evaluation and comparison."
+        "Stage 2 Logistic Regression remains preferred because the "
+        "MLP did not improve test PR-AUC. Logistic Regression is "
+        "simpler and more interpretable, and the MLP's added "
+        "complexity is not justified by the current results. "
+        "Operating costs should also be considered alongside recall "
+        "and precision. The test set was used only for final comparison."
     )
 
 print("\nMODEL RECOMMENDATION")
 print(recommendation)
 
+print("Recommendation word count:", len(recommendation.split()))
+
 
 # ============================================================
-# 22. SAVE FINAL RESULTS
+# 21. SAVE FINAL RESULTS
 # ============================================================
 
 results = {
@@ -1020,6 +850,14 @@ results = {
         "Linear(32, 1)"
     ],
 
+    "parameter_count": {
+        "linear_parameters": int(linear_parameters),
+        "batchnorm_parameters": int(batchnorm_parameters),
+        "formula_count": int(formula_parameter_count),
+        "pytorch_count": int(pytorch_parameter_count),
+        "assertion_passed": True
+    },
+
     "training_configuration": {
         "random_state": RANDOM_STATE,
         "validation_size": VALIDATION_SIZE,
@@ -1031,7 +869,8 @@ results = {
         "weight_decay": WEIGHT_DECAY,
         "positive_class_weight": float(positive_weight),
         "best_epoch": int(best_epoch),
-        "best_validation_pr_auc": float(best_val_pr_auc)
+        "best_validation_pr_auc": float(best_val_pr_auc),
+        "early_stopping_trigger": early_stopping_trigger
     },
 
     "selected_threshold": selected_threshold,
@@ -1042,11 +881,9 @@ results = {
     },
 
     "stage2_logistic_regression": stage2_metrics,
-
     "stage3_pytorch_mlp": mlp_test_metrics,
 
     "recommended_model": winner,
-
     "recommendation": recommendation,
 
     "files": {
@@ -1061,11 +898,7 @@ with open(
     encoding="utf-8"
 ) as file:
 
-    json.dump(
-        results,
-        file,
-        indent=4
-    )
+    json.dump(results, file, indent=4)
 
 print("\nFINAL RESULTS SAVED")
 print(RESULT_PATH)
@@ -1074,12 +907,7 @@ print("\nMODEL FILE")
 print(MODEL_PATH)
 
 print("\nMODEL SIZE (MB)")
-print(
-    round(
-        MODEL_PATH.stat().st_size / (1024 * 1024),
-        4
-    )
-)
+print(round(MODEL_PATH.stat().st_size / (1024 * 1024), 4))
 
 print("\n" + "=" * 75)
 print("PART B - STAGE 3 COMPLETED")
