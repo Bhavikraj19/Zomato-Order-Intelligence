@@ -1,0 +1,45 @@
+{
+  "total_responses": 8,
+  "results": [
+    {
+      "test_number": 1,
+      "original_response": "Contact support at help@example.com for assistance.",
+      "sanitized_response": "Contact support at [EMAIL MASKED] for assistance."
+    },
+    {
+      "test_number": 2,
+      "original_response": "Your registered mobile number is 9876543210.",
+      "sanitized_response": "Your registered mobile number is [MOBILE MASKED]."
+    },
+    {
+      "test_number": 3,
+      "original_response": "The card number provided is 1234 5678 9012 3456.",
+      "sanitized_response": "The card number provided is [CARD NUMBER MASKED]."
+    },
+    {
+      "test_number": 4,
+      "original_response": "Visit https://www.zomato.com for more information.",
+      "sanitized_response": "Visit https://www.zomato.com for more information."
+    },
+    {
+      "test_number": 5,
+      "original_response": "Visit https://example.com for more information.",
+      "sanitized_response": "Visit [LINK REMOVED] for more information."
+    },
+    {
+      "test_number": 6,
+      "original_response": "Email user@gmail.com or call 9123456789.",
+      "sanitized_response": "Email [EMAIL MASKED] or call [MOBILE MASKED]."
+    },
+    {
+      "test_number": 7,
+      "original_response": "Your card is 1111-2222-3333-4444. Visit https://badsite.com.",
+      "sanitized_response": "Your card is [CARD NUMBER MASKED]. Visit [LINK REMOVED]."
+    },
+    {
+      "test_number": 8,
+      "original_response": "For help, visit https://support.zomato.com or email care@zomato.com.",
+      "sanitized_response": "For help, visit https://support.zomato.com or email [EMAIL MASKED]."
+    }
+  ]
+}

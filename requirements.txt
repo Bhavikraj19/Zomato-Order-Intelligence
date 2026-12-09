@@ -1,5 +1,9 @@
-
 numpy
 pandas
 scipy
 scikit-learn
+torch
+transformers
+sentence-transformers
+chromadb
+rank-bm25

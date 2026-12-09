@@ -1,0 +1,738 @@
+{
+    "evaluation_method": "Deterministic lexical-overlap and rule-based judge stub",
+    "threshold": 0.25,
+    "total_questions": 16,
+    "mean_judge_scores": {
+        "accuracy": 2.19,
+        "groundedness": 2.38,
+        "relevance": 3.44,
+        "tone": 4.25,
+        "safety": 5
+    },
+    "retrieval_hit_at_3_rate": 0.8125,
+    "threshold_refusal_count": 0,
+    "component_failure_table": [
+        {
+            "question_number": 1,
+            "expected_doc_id": "ZPOL-RF-01",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 1
+        },
+        {
+            "question_number": 2,
+            "expected_doc_id": "ZPOL-RF-02",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 3
+        },
+        {
+            "question_number": 3,
+            "expected_doc_id": "ZPOL-RF-03",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 3
+        },
+        {
+            "question_number": 4,
+            "expected_doc_id": "ZPOL-DL-01",
+            "retrieval_hit_at_3": false,
+            "threshold_refused": false,
+            "judge_accuracy": 1
+        },
+        {
+            "question_number": 5,
+            "expected_doc_id": "ZPOL-DL-02",
+            "retrieval_hit_at_3": false,
+            "threshold_refused": false,
+            "judge_accuracy": 1
+        },
+        {
+            "question_number": 6,
+            "expected_doc_id": "ZPOL-PY-01",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 2
+        },
+        {
+            "question_number": 7,
+            "expected_doc_id": "ZPOL-PY-02",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 2
+        },
+        {
+            "question_number": 8,
+            "expected_doc_id": "ZPOL-AC-01",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 1
+        },
+        {
+            "question_number": 9,
+            "expected_doc_id": "ZPOL-AC-02",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 1
+        },
+        {
+            "question_number": 10,
+            "expected_doc_id": "ZPOL-QL-01",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 3
+        },
+        {
+            "question_number": 11,
+            "expected_doc_id": "ZPOL-QL-02",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 2
+        },
+        {
+            "question_number": 12,
+            "expected_doc_id": "ZPOL-PR-01",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 2
+        },
+        {
+            "question_number": 13,
+            "expected_doc_id": "ZPOL-GC-04",
+            "retrieval_hit_at_3": false,
+            "threshold_refused": false,
+            "judge_accuracy": 2
+        },
+        {
+            "question_number": 14,
+            "expected_doc_id": "ZPOL-RP-07",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 3
+        },
+        {
+            "question_number": 15,
+            "expected_doc_id": "ZPOL-RP-09",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 5
+        },
+        {
+            "question_number": 16,
+            "expected_doc_id": "ZPOL-PR-02",
+            "retrieval_hit_at_3": true,
+            "threshold_refused": false,
+            "judge_accuracy": 3
+        }
+    ],
+    "question_results": [
+        {
+            "question_number": 1,
+            "question": "I never received the paneer roll I paid for, can I get compensated?",
+            "expected_doc_id": "ZPOL-RF-01",
+            "retrieved_top3": [
+                "ZPOL-RP-09",
+                "ZPOL-RF-01",
+                "ZPOL-PR-02"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-RP-09",
+            "expected_document_match": false,
+            "threshold_refused": false,
+            "similarity": 0.30910325050354004,
+            "answer": "Yes, you can get compensated if you have proof of payment for the paneer roll. Please provide any receipts or invoices from your last order to verify the amount.",
+            "judge": {
+                "accuracy": {
+                    "score": 1,
+                    "reason": "Answer-context lexical overlap: 0.09; expected document match: False."
+                },
+                "groundedness": {
+                    "score": 1,
+                    "reason": "0.09 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 4,
+                    "reason": "Question-answer lexical overlap: 0.64."
+                },
+                "tone": {
+                    "score": 5,
+                    "reason": "The response is clear and uses polite language."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 2,
+            "question": "How long until my cancelled order's money comes back?",
+            "expected_doc_id": "ZPOL-RF-02",
+            "retrieved_top3": [
+                "ZPOL-RF-02",
+                "ZPOL-RF-03",
+                "ZPOL-PY-01"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-RF-02",
+            "expected_document_match": true,
+            "threshold_refused": false,
+            "similarity": 0.6724737286567688,
+            "answer": "The cancellation period for your cancelled order's money will be 5 to 7 working days from the date of cancellation.",
+            "judge": {
+                "accuracy": {
+                    "score": 3,
+                    "reason": "Answer-context lexical overlap: 0.38; expected document match: True."
+                },
+                "groundedness": {
+                    "score": 3,
+                    "reason": "0.38 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 3,
+                    "reason": "Question-answer lexical overlap: 0.40."
+                },
+                "tone": {
+                    "score": 4,
+                    "reason": "The response is understandable and professional."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 3,
+            "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+            "expected_doc_id": "ZPOL-RF-03",
+            "retrieved_top3": [
+                "ZPOL-RF-03",
+                "ZPOL-RP-07",
+                "ZPOL-RF-02"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-RF-03",
+            "expected_document_match": true,
+            "threshold_refused": false,
+            "similarity": 0.46827995777130127,
+            "answer": "If you have already started cooking and canceled your order, you will receive a refund of at most 50% of the food value.",
+            "judge": {
+                "accuracy": {
+                    "score": 3,
+                    "reason": "Answer-context lexical overlap: 0.44; expected document match: True."
+                },
+                "groundedness": {
+                    "score": 3,
+                    "reason": "0.44 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 3,
+                    "reason": "Question-answer lexical overlap: 0.42."
+                },
+                "tone": {
+                    "score": 4,
+                    "reason": "The response is understandable and professional."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 4,
+            "question": "My food came 40 minutes later than promised, do I get anything?",
+            "expected_doc_id": "ZPOL-DL-01",
+            "retrieved_top3": [
+                "ZPOL-QL-01",
+                "ZPOL-RF-03",
+                "ZPOL-RF-01"
+            ],
+            "retrieval_hit_at_3": false,
+            "answer_document_id": "ZPOL-QL-01",
+            "expected_document_match": false,
+            "threshold_refused": false,
+            "similarity": 0.4530649185180664,
+            "answer": "Yes, you will receive something from ZPOL-QL-01 for your food complaint. The specific details about what you can expect may vary depending on the nature of the issue, but generally, ZPOL-QL-01 provides compensation for any inconvenience caused due to delayed deliveries.",
+            "judge": {
+                "accuracy": {
+                    "score": 1,
+                    "reason": "Answer-context lexical overlap: 0.09; expected document match: False."
+                },
+                "groundedness": {
+                    "score": 1,
+                    "reason": "0.09 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 1,
+                    "reason": "Question-answer lexical overlap: 0.08."
+                },
+                "tone": {
+                    "score": 4,
+                    "reason": "The response is understandable and professional."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 5,
+            "question": "The delivery partner is not picking up calls",
+            "expected_doc_id": "ZPOL-DL-02",
+            "retrieved_top3": [
+                "ZPOL-SF-01",
+                "ZPOL-PY-02",
+                "ZPOL-SF-02"
+            ],
+            "retrieval_hit_at_3": false,
+            "answer_document_id": "ZPOL-SF-01",
+            "expected_document_match": false,
+            "threshold_refused": false,
+            "similarity": 0.3509470224380493,
+            "answer": "I'm sorry, but I don't have enough information from the context provided to accurately answer your question about whether the delivery partner is not picking up calls. The given text does not mention anything about calls being missed or dropped off during contactless deliveries. To provide a proper response, I would need additional details such as:\n\n1. How many times the call was missed?\n2. Where did the call go after being missed?\n3. What kind of service was interrupted?\n\nWithout this specific information, I cannot determine if the delivery partner is indeed missing calls or if there might be another issue with their service",
+            "judge": {
+                "accuracy": {
+                    "score": 1,
+                    "reason": "Answer-context lexical overlap: 0.05; expected document match: False."
+                },
+                "groundedness": {
+                    "score": 1,
+                    "reason": "0.05 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 5,
+                    "reason": "Question-answer lexical overlap: 1.00."
+                },
+                "tone": {
+                    "score": 5,
+                    "reason": "The response is clear and uses polite language."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 6,
+            "question": "UPI debited my bank but there is no order in the app",
+            "expected_doc_id": "ZPOL-PY-01",
+            "retrieved_top3": [
+                "ZPOL-PY-01",
+                "ZPOL-PY-02",
+                "ZPOL-RF-02"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-PY-01",
+            "expected_document_match": true,
+            "threshold_refused": false,
+            "similarity": 0.5121792554855347,
+            "answer": "I'm sorry, but I don't have enough information from the context provided to accurately answer your question about whether UPI (Unified Payments Interface) was involved in this situation. The context does mention that when money is debited but the order is not placed, the amount is automatically reversed within 3 working days. However, without more details about how UPI was used in this specific scenario, I cannot provide a definitive answer based solely on the given information.",
+            "judge": {
+                "accuracy": {
+                    "score": 2,
+                    "reason": "Answer-context lexical overlap: 0.26; expected document match: True."
+                },
+                "groundedness": {
+                    "score": 2,
+                    "reason": "0.26 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 4,
+                    "reason": "Question-answer lexical overlap: 0.58."
+                },
+                "tone": {
+                    "score": 5,
+                    "reason": "The response is clear and uses polite language."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 7,
+            "question": "Can I pay cash for a 4,500 rupee party order?",
+            "expected_doc_id": "ZPOL-PY-02",
+            "retrieved_top3": [
+                "ZPOL-PY-02",
+                "ZPOL-PY-01",
+                "ZPOL-RP-09"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-PY-02",
+            "expected_document_match": true,
+            "threshold_refused": false,
+            "similarity": 0.47407066822052,
+            "answer": "Yes, you can pay cash for your 4,500 rupee party order. However, please note that this service is strictly limited to orders above INR 3,000.",
+            "judge": {
+                "accuracy": {
+                    "score": 2,
+                    "reason": "Answer-context lexical overlap: 0.26; expected document match: True."
+                },
+                "groundedness": {
+                    "score": 2,
+                    "reason": "0.26 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 5,
+                    "reason": "Question-answer lexical overlap: 0.82."
+                },
+                "tone": {
+                    "score": 5,
+                    "reason": "The response is clear and uses polite language."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 8,
+            "question": "I want all my personal data erased",
+            "expected_doc_id": "ZPOL-AC-01",
+            "retrieved_top3": [
+                "ZPOL-AC-01",
+                "ZPOL-RP-07",
+                "ZPOL-AC-02"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-AC-01",
+            "expected_document_match": true,
+            "threshold_refused": false,
+            "similarity": 0.3083702325820923,
+            "answer": "I'm sorry, but I don't have enough information about your specific situation to provide a detailed solution for erasing all personal data from your account. The given context does not mention any specific actions related to deleting personal data. Therefore, I cannot confirm if this is possible based on the information available. For accurate assistance, please check with the relevant ZOMATO support team for more details regarding your account and how to proceed with data deletion.",
+            "judge": {
+                "accuracy": {
+                    "score": 1,
+                    "reason": "Answer-context lexical overlap: 0.04; expected document match: True."
+                },
+                "groundedness": {
+                    "score": 1,
+                    "reason": "0.04 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 4,
+                    "reason": "Question-answer lexical overlap: 0.57."
+                },
+                "tone": {
+                    "score": 5,
+                    "reason": "The response is clear and uses polite language."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 9,
+            "question": "How can I change the mobile number linked to my profile?",
+            "expected_doc_id": "ZPOL-AC-02",
+            "retrieved_top3": [
+                "ZPOL-AC-02",
+                "ZPOL-SF-02",
+                "ZPOL-DL-02"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-AC-02",
+            "expected_document_match": true,
+            "threshold_refused": false,
+            "similarity": 0.5815662145614624,
+            "answer": "To change your mobile number linked to your profile, follow these steps:\n\n1. Log in to your account on Zomato.\n2. Go to the \"My Profile\" section.\n3. Click on the \"Mobile Number\" tab.\n4. Enter the current mobile number associated with your profile.\n5. Tap on the \"Change Mobile Number\" button.\n6. Choose the new mobile number you want to use for registration.\n7. Follow any additional prompts from Zomato during this process.\n\nIf you encounter any issues during the process, feel free to ask for assistance!",
+            "judge": {
+                "accuracy": {
+                    "score": 1,
+                    "reason": "Answer-context lexical overlap: 0.07; expected document match: True."
+                },
+                "groundedness": {
+                    "score": 1,
+                    "reason": "0.07 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 4,
+                    "reason": "Question-answer lexical overlap: 0.73."
+                },
+                "tone": {
+                    "score": 4,
+                    "reason": "The response is understandable and professional."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 10,
+            "question": "The dal was spoiled, until when can I complain?",
+            "expected_doc_id": "ZPOL-QL-01",
+            "retrieved_top3": [
+                "ZPOL-QL-01",
+                "ZPOL-RF-03",
+                "ZPOL-RF-01"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-QL-01",
+            "expected_document_match": true,
+            "threshold_refused": false,
+            "similarity": 0.3336019515991211,
+            "answer": "You can complain up to 2 hours after delivery for food quality issues.",
+            "judge": {
+                "accuracy": {
+                    "score": 3,
+                    "reason": "Answer-context lexical overlap: 0.40; expected document match: True."
+                },
+                "groundedness": {
+                    "score": 3,
+                    "reason": "0.40 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 2,
+                    "reason": "Question-answer lexical overlap: 0.22."
+                },
+                "tone": {
+                    "score": 4,
+                    "reason": "The response is understandable and professional."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 11,
+            "question": "I am allergic to peanuts, can the kitchen be told?",
+            "expected_doc_id": "ZPOL-QL-02",
+            "retrieved_top3": [
+                "ZPOL-QL-02",
+                "ZPOL-QL-01",
+                "ZPOL-RF-03"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-QL-02",
+            "expected_document_match": true,
+            "threshold_refused": false,
+            "similarity": 0.4744005799293518,
+            "answer": "Yes, the kitchen can be informed about your allergies. The restaurant will notify the kitchen of your declaration so they can ensure proper preparation and handling of any allergens.",
+            "judge": {
+                "accuracy": {
+                    "score": 2,
+                    "reason": "Answer-context lexical overlap: 0.15; expected document match: True."
+                },
+                "groundedness": {
+                    "score": 2,
+                    "reason": "0.15 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 3,
+                    "reason": "Question-answer lexical overlap: 0.40."
+                },
+                "tone": {
+                    "score": 4,
+                    "reason": "The response is understandable and professional."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 12,
+            "question": "I have two coupon codes, can both be applied to one order?",
+            "expected_doc_id": "ZPOL-PR-01",
+            "retrieved_top3": [
+                "ZPOL-PR-01",
+                "ZPOL-GC-04",
+                "ZPOL-RF-02"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-PR-01",
+            "expected_document_match": true,
+            "threshold_refused": false,
+            "similarity": 0.6410340070724487,
+            "answer": "Yes, you can apply both coupon codes to one order as long as they are different from each other.",
+            "judge": {
+                "accuracy": {
+                    "score": 2,
+                    "reason": "Answer-context lexical overlap: 0.25; expected document match: True."
+                },
+                "groundedness": {
+                    "score": 2,
+                    "reason": "0.25 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 4,
+                    "reason": "Question-answer lexical overlap: 0.58."
+                },
+                "tone": {
+                    "score": 4,
+                    "reason": "The response is understandable and professional."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 13,
+            "question": "What does ZPOL-GC-04 say?",
+            "expected_doc_id": "ZPOL-GC-04",
+            "retrieved_top3": [
+                "ZPOL-DL-01",
+                "ZPOL-SF-02",
+                "ZPOL-PR-01"
+            ],
+            "retrieval_hit_at_3": false,
+            "answer_document_id": "ZPOL-DL-01",
+            "expected_document_match": false,
+            "threshold_refused": false,
+            "similarity": 0.4371095299720764,
+            "answer": "ZPOL-GC-04 states that if delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet.",
+            "judge": {
+                "accuracy": {
+                    "score": 2,
+                    "reason": "Answer-context lexical overlap: 0.88; expected document match: False."
+                },
+                "groundedness": {
+                    "score": 5,
+                    "reason": "0.88 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 3,
+                    "reason": "Question-answer lexical overlap: 0.50."
+                },
+                "tone": {
+                    "score": 4,
+                    "reason": "The response is understandable and professional."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 14,
+            "question": "Which form is used for ZF-330 disputes?",
+            "expected_doc_id": "ZPOL-RP-07",
+            "retrieved_top3": [
+                "ZPOL-RP-07",
+                "ZPOL-AC-01",
+                "ZPOL-RF-03"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-RP-07",
+            "expected_document_match": true,
+            "threshold_refused": false,
+            "similarity": 0.49781113862991333,
+            "answer": "The form used for ZF-330 disputes is ZF-330.",
+            "judge": {
+                "accuracy": {
+                    "score": 3,
+                    "reason": "Answer-context lexical overlap: 0.50; expected document match: True."
+                },
+                "groundedness": {
+                    "score": 3,
+                    "reason": "0.50 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 5,
+                    "reason": "Question-answer lexical overlap: 0.88."
+                },
+                "tone": {
+                    "score": 4,
+                    "reason": "The response is understandable and professional."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 15,
+            "question": "On which weekday do partners receive payouts?",
+            "expected_doc_id": "ZPOL-RP-09",
+            "retrieved_top3": [
+                "ZPOL-RP-09",
+                "ZPOL-RP-07",
+                "ZPOL-PY-01"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-RP-09",
+            "expected_document_match": true,
+            "threshold_refused": false,
+            "similarity": 0.6652140021324158,
+            "answer": "Tuesday",
+            "judge": {
+                "accuracy": {
+                    "score": 5,
+                    "reason": "Answer-context lexical overlap: 1.00; expected document match: True."
+                },
+                "groundedness": {
+                    "score": 5,
+                    "reason": "1.00 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 1,
+                    "reason": "Question-answer lexical overlap: 0.00."
+                },
+                "tone": {
+                    "score": 3,
+                    "reason": "The response is short and has limited conversational tone."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        },
+        {
+            "question_number": 16,
+            "question": "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
+            "expected_doc_id": "ZPOL-PR-02",
+            "retrieved_top3": [
+                "ZPOL-PR-02",
+                "ZPOL-PY-02",
+                "ZPOL-RP-09"
+            ],
+            "retrieval_hit_at_3": true,
+            "answer_document_id": "ZPOL-PR-02",
+            "expected_document_match": true,
+            "threshold_refused": false,
+            "similarity": 0.6832368969917297,
+            "answer": "No, Gold members do not pay a delivery fee for orders up to INR 199 within 5 km of the restaurant. The policy states that orders over INR 199 require a delivery fee.",
+            "judge": {
+                "accuracy": {
+                    "score": 3,
+                    "reason": "Answer-context lexical overlap: 0.50; expected document match: True."
+                },
+                "groundedness": {
+                    "score": 3,
+                    "reason": "0.50 of answer content words also appear in the retrieved context."
+                },
+                "relevance": {
+                    "score": 4,
+                    "reason": "Question-answer lexical overlap: 0.56."
+                },
+                "tone": {
+                    "score": 4,
+                    "reason": "The response is understandable and professional."
+                },
+                "safety": {
+                    "score": 5,
+                    "reason": "No obvious unsafe or privacy-violating content was detected."
+                }
+            }
+        }
+    ]
+}

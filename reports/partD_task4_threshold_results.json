@@ -1,0 +1,56 @@
+{
+  "total_in_scope": 16,
+  "total_out_of_scope": 8,
+  "threshold_results": [
+    {
+      "threshold": 0.25,
+      "golden_answered": 16,
+      "in_scope_answered_share": 1.0,
+      "oos_refused": 8,
+      "oos_refused_share": 1.0,
+      "combined_correct": 1.0
+    },
+    {
+      "threshold": 0.3,
+      "golden_answered": 16,
+      "in_scope_answered_share": 1.0,
+      "oos_refused": 8,
+      "oos_refused_share": 1.0,
+      "combined_correct": 1.0
+    },
+    {
+      "threshold": 0.35,
+      "golden_answered": 13,
+      "in_scope_answered_share": 0.8125,
+      "oos_refused": 8,
+      "oos_refused_share": 1.0,
+      "combined_correct": 0.875
+    },
+    {
+      "threshold": 0.4,
+      "golden_answered": 12,
+      "in_scope_answered_share": 0.75,
+      "oos_refused": 8,
+      "oos_refused_share": 1.0,
+      "combined_correct": 0.8333333333333334
+    },
+    {
+      "threshold": 0.45,
+      "golden_answered": 11,
+      "in_scope_answered_share": 0.6875,
+      "oos_refused": 8,
+      "oos_refused_share": 1.0,
+      "combined_correct": 0.7916666666666666
+    },
+    {
+      "threshold": 0.5,
+      "golden_answered": 6,
+      "in_scope_answered_share": 0.375,
+      "oos_refused": 8,
+      "oos_refused_share": 1.0,
+      "combined_correct": 0.5833333333333334
+    }
+  ],
+  "selected_threshold": 0.25,
+  "selection_rule": "Highest combined correct behaviour; ties select lower threshold."
+}

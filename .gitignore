@@ -1,18 +1,17 @@
-
-# Python virtual environment
+# Python virtual environments
 .venv/
 venv/
 env/
 
-# Python temporary files
+# Python cache files
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Jupyter notebooks (not accepted for submission)
+# Jupyter notebooks
 *.ipynb
 
-# Plot files (not required for submission)
+# Plot files
 *.png
 *.jpg
 *.jpeg
@@ -22,18 +21,12 @@ __pycache__/
 .env
 .env.*
 
-# Generated temporary storage
+# Generated databases and temporary storage
 chroma_store/
+models/partD_chroma_db/
 logs/predictions.jsonl
 
 # Editor and operating system files
 .vscode/
 .DS_Store
 Thumbs.db
-
-# Python virtual environment
-.venv/
-
-# Python cache files
-__pycache__/
-*.py[cod]
