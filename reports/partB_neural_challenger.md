@@ -187,4 +187,25 @@ The MLP's estimated cost was ₹7,349.50 per 1,000 orders, compared with ₹5,32
 
 ## 8. Final recommendation
 
-Stage 2 Logistic Regression is recommended for serving. It achieved higher accuracy
+Stage 2 Logistic Regression is recommended for serving.
+
+Although the Stage 3 PyTorch MLP achieved higher recall (0.6688 compared with 0.5223), Logistic Regression performed better on the primary evaluation metrics:
+
+- Higher PR-AUC: 0.3152 compared with 0.2460.
+- Higher ROC-AUC: 0.8046 compared with 0.7338.
+- Higher accuracy: 0.8645 compared with 0.6622.
+- Lower estimated business cost: ₹5,324.00 compared with ₹7,349.50 per 1,000 orders.
+
+The MLP generated more false positives, resulting in a higher estimated business cost despite identifying more cancelled orders.
+
+Therefore, Logistic Regression provides the better balance of ranking performance and business cost for this project.
+
+The MLP remains a useful neural-network challenger, but it does not outperform the selected Logistic Regression model on the primary PR-AUC metric or the business-cost evaluation.
+
+The final serving model remains:
+
+`models/cancel_pipeline.joblib`
+
+The MLP challenger weights are retained separately:
+
+`models/cancel_mlp.pt`

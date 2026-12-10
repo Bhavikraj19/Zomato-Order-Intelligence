@@ -15,6 +15,10 @@ from app.retrieval import (
     DOC_LOOKUP
 )
 
+from guardrails.input_guard import check_input
+from guardrails.output_guard import sanitize_output
+from guardrails.content_policy import check_content_policy
+
 
 # --------------------------------------------------
 # SETTINGS
@@ -127,11 +131,39 @@ def generate_grounded_answer(question, context):
 
 def answer(question, threshold=DEFAULT_THRESHOLD):
     """
-    Apply dense cosine similarity as the OOS threshold guardrail.
-    Use the cross-encoder to select the final answer context.
+    Apply content policy and prompt-injection checks.
+    Then apply the OOS threshold, retrieve context,
+    generate a grounded answer and sanitize the output.
     """
 
-    # Step 1: Check dense cosine similarity.
+    # Step 0: Apply harmful-content policy.
+    policy_check = check_content_policy(question)
+
+    if policy_check["handled"]:
+
+        policy_response = sanitize_output(
+            policy_check["response"]
+        )
+
+        return {
+            "answer": policy_response,
+            "refused": policy_check["category"] != "self_harm",
+            "similarity": None,
+            "document_id": None
+        }
+
+    # Step 1: Check for prompt-injection attempts.
+    input_check = check_input(question)
+
+    if input_check["blocked"]:
+        return {
+            "answer": REFUSAL_MESSAGE,
+            "refused": True,
+            "similarity": None,
+            "document_id": None
+        }
+
+    # Step 2: Check dense cosine similarity.
     dense_results = dense_retrieve(
         question,
         top_k=1
@@ -147,7 +179,7 @@ def answer(question, threshold=DEFAULT_THRESHOLD):
 
     similarity = dense_results[0]["score"]
 
-    # Step 2: Refuse questions below the threshold.
+    # Step 3: Refuse questions below the threshold.
     if similarity < threshold:
         return {
             "answer": REFUSAL_MESSAGE,
@@ -156,7 +188,7 @@ def answer(question, threshold=DEFAULT_THRESHOLD):
             "document_id": dense_results[0]["doc_id"]
         }
 
-    # Step 3: Use the best Task 3 retriever for final context selection.
+    # Step 4: Use the cross-encoder for final context selection.
     reranked_results = cross_encoder_retrieve(
         question,
         top_k=1
@@ -173,13 +205,16 @@ def answer(question, threshold=DEFAULT_THRESHOLD):
     best_result = reranked_results[0]
     document_id = best_result["doc_id"]
 
-    # Step 4: Generate an answer from the selected document only.
+    # Step 5: Generate an answer from the selected document.
     context = DOC_LOOKUP[document_id]
 
     generated_answer = generate_grounded_answer(
         question,
         context
     )
+
+    # Step 6: Sanitize the generated answer.
+    generated_answer = sanitize_output(generated_answer)
 
     return {
         "answer": generated_answer,
@@ -210,7 +245,10 @@ if __name__ == "__main__":
     print("Retrieved document:", result["document_id"])
 
     if result["similarity"] is not None:
-        print("Dense cosine similarity:", round(result["similarity"], 4))
+        print(
+            "Dense cosine similarity:",
+            round(result["similarity"], 4)
+        )
 
     print("Refused:", result["refused"])
     print("Answer:", result["answer"])

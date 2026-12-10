@@ -1,50 +1,50 @@
 [
     {
-        "question_number":  1,
-        "question":  "I never received the paneer roll I paid for, can I get compensated?",
-        "answer":  "Yes, you can get compensated if you have proof of payment for the paneer roll. Please provide any receipts or invoices from your last order to verify the amount.",
-        "human_accuracy_score":  5
+        "question_number": 1,
+        "question": "I never received the paneer roll I paid for, can I get compensated?",
+        "answer": "Yes, you can get compensated if you have proof of payment for the paneer roll. Please provide any receipts or invoices from your last order to verify the amount.",
+        "human_accuracy_score": 5
     },
     {
-        "question_number":  2,
-        "question":  "How long until my cancelled order\u0027s money comes back?",
-        "answer":  "The cancellation period for your cancelled order\u0027s money will be 5 to 7 working days from the date of cancellation.",
-        "human_accuracy_score":  4
+        "question_number": 2,
+        "question": "How long until my cancelled order's money comes back?",
+        "answer": "The cancellation period for your cancelled order's money will be 5 to 7 working days from the date of cancellation.",
+        "human_accuracy_score": 4
     },
     {
-        "question_number":  3,
-        "question":  "The restaurant already started cooking and I cancelled, what do I get back?",
-        "answer":  "If you have already started cooking and canceled your order, you will receive a refund of at most 50% of the food value.",
-        "human_accuracy_score":  2
+        "question_number": 3,
+        "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+        "answer": "If the restaurant has already started cooking and you have cancelled your order, you will receive a full refund of the amount paid for the meal within 5 to 7 working days from the date of cancellation.",
+        "human_accuracy_score": 2
     },
     {
-        "question_number":  4,
-        "question":  "My food came 40 minutes later than promised, do I get anything?",
-        "answer":  "Yes, you will receive something from ZPOL-QL-01 for your food complaint. The specific details about what you can expect may vary depending on the nature of the issue, but generally, ZPOL-QL-01 provides compensation for any inconvenience caused due to delayed deliveries.",
-        "human_accuracy_score":  3
+        "question_number": 4,
+        "question": "My food came 40 minutes later than promised, do I get anything?",
+        "answer": "Yes, if your food arrived 40 minutes after the promised arrival time, you would receive a delay credit of INR 75.",
+        "human_accuracy_score": 3
     },
     {
-        "question_number":  5,
-        "question":  "The delivery partner is not picking up calls",
-        "answer":  "I\u0027m sorry, but I don\u0027t have enough information from the context provided to accurately answer your question about whether the delivery partner is not picking up calls. The given text does not mention anything about calls being missed or dropped off during contactless deliveries. To provide a proper response, I would need additional details such as:\n\n1. How many times the call was missed?\n2. Where did the call go after being missed?\n3. What kind of service was interrupted?\n\nWithout this specific information, I cannot determine if the delivery partner is indeed missing calls or if there might be another issue with their service",
-        "human_accuracy_score":  1
+        "question_number": 5,
+        "question": "The delivery partner is not picking up calls",
+        "answer": "I'm sorry, but I don't have enough information from the context provided to provide a specific answer about whether the delivery partner is picking up calls. The given text does not mention anything about deliveries or call pickup. To get accurate information, we would need additional details such as the location of the delivery service or any specific rules regarding call pickup. Could you please provide more context or clarify your query?",
+        "human_accuracy_score": 1
     },
     {
-        "question_number":  6,
-        "question":  "UPI debited my bank but there is no order in the app",
-        "answer":  "I\u0027m sorry, but I don\u0027t have enough information from the context provided to accurately answer your question about whether UPI (Unified Payments Interface) was involved in this situation. The context does mention that when money is debited but the order is not placed, the amount is automatically reversed within 3 working days. However, without more details about how UPI was used in this specific scenario, I cannot provide a definitive answer based solely on the given information.",
-        "human_accuracy_score":  4
+        "question_number": 6,
+        "question": "UPI debited my bank but there is no order in the app",
+        "answer": "I'm sorry, but I don't have enough information from the context provided to accurately answer your question about whether UPI (Unified Payments Interface) was involved in this situation. The context does mention that when money is debited but the order is not placed, the amount is automatically reversed within 3 working days. However, without more details about how UPI was used in this specific scenario, I cannot provide a definitive answer based solely on the given information.",
+        "human_accuracy_score": 4
     },
     {
-        "question_number":  7,
-        "question":  "Can I pay cash for a 4,500 rupee party order?",
-        "answer":  "Yes, you can pay cash for your 4,500 rupee party order. However, please note that this service is strictly limited to orders above INR 3,000.",
-        "human_accuracy_score":  2
+        "question_number": 7,
+        "question": "Can I pay cash for a 4,500 rupee party order?",
+        "answer": "Yes, you can pay cash for your 4,500 rupee party order. However, please note that this service is strictly limited to orders above INR 3,000.",
+        "human_accuracy_score": 2
     },
     {
-        "question_number":  8,
-        "question":  "I want all my personal data erased",
-        "answer":  "I\u0027m sorry, but I don\u0027t have enough information about your specific situation to provide a detailed solution for erasing all personal data from your account. The given context does not mention any specific actions related to deleting personal data. Therefore, I cannot confirm if this is possible based on the information available. For accurate assistance, please check with the relevant ZOMATO support team for more details regarding your account and how to proceed with data deletion.",
-        "human_accuracy_score":  4
+        "question_number": 8,
+        "question": "I want all my personal data erased",
+        "answer": "I'm sorry, but I don't have enough information about your specific situation to provide a detailed solution for erasing all personal data from your account. The given context does not mention any specific actions related to deleting personal data. Therefore, I cannot confirm if this is possible based on the information available. For accurate assistance, please check with the relevant ZOMATO support team for more details regarding your account and how to proceed with data deletion.",
+        "human_accuracy_score": 4
     }
 ]

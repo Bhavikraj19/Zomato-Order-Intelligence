@@ -311,6 +311,22 @@ def main():
     # HUMAN GRADING TEMPLATE FOR FIRST 8 ANSWERS
     # --------------------------------------------------
 
+    
+    # --------------------------------------------------
+    # HUMAN GRADING TEMPLATE FOR FIRST 8 ANSWERS
+    # --------------------------------------------------
+
+    existing_grades = {}
+
+    if HUMAN_PATH.exists():
+        with open(HUMAN_PATH, "r", encoding="utf-8") as file:
+            previous_grades = json.load(file)
+
+        existing_grades = {
+            item["question_number"]: item.get("human_accuracy_score")
+            for item in previous_grades
+        }
+
     human_template = []
 
     for item in results[:8]:
@@ -318,8 +334,11 @@ def main():
             "question_number": item["question_number"],
             "question": item["question"],
             "answer": item["answer"],
-            "human_accuracy_score": None
+            "human_accuracy_score": existing_grades.get(
+                item["question_number"]
+            )
         })
+
 
 
     # --------------------------------------------------

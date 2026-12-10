@@ -14,7 +14,7 @@ from app.retrieval import dense_retrieve
 # --------------------------------------------------
 
 GOLDEN_PATH = ROOT / "data" / "golden_set.json"
-OOS_PATH = ROOT / "data" / "partD_oos_questions.json"
+OOS_PATH = ROOT / "data" / "oos_questions.json"
 
 OUTPUT_PATH = ROOT / "reports" / "partD_task4_threshold_results.json"
 THRESHOLD_PATH = ROOT / "models" / "answer_threshold.json"
