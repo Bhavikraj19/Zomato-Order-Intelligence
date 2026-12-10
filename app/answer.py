@@ -1,3 +1,4 @@
+
 import sys
 from pathlib import Path
 
@@ -8,7 +9,11 @@ sys.path.insert(0, str(ROOT))
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
-from app.retrieval import dense_retrieve, DOC_LOOKUP
+from app.retrieval import (
+    dense_retrieve,
+    cross_encoder_retrieve,
+    DOC_LOOKUP
+)
 
 
 # --------------------------------------------------
@@ -121,14 +126,18 @@ def generate_grounded_answer(question, context):
 # --------------------------------------------------
 
 def answer(question, threshold=DEFAULT_THRESHOLD):
-    """Retrieve context, apply threshold and generate an answer."""
+    """
+    Apply dense cosine similarity as the OOS threshold guardrail.
+    Use the cross-encoder to select the final answer context.
+    """
 
-    results = dense_retrieve(
+    # Step 1: Check dense cosine similarity.
+    dense_results = dense_retrieve(
         question,
         top_k=1
     )
 
-    if not results:
+    if not dense_results:
         return {
             "answer": REFUSAL_MESSAGE,
             "refused": True,
@@ -136,20 +145,35 @@ def answer(question, threshold=DEFAULT_THRESHOLD):
             "document_id": None
         }
 
-    best_result = results[0]
+    similarity = dense_results[0]["score"]
 
-    similarity = best_result["score"]
-    document_id = best_result["doc_id"]
-
+    # Step 2: Refuse questions below the threshold.
     if similarity < threshold:
-
         return {
             "answer": REFUSAL_MESSAGE,
             "refused": True,
             "similarity": similarity,
-            "document_id": document_id
+            "document_id": dense_results[0]["doc_id"]
         }
 
+    # Step 3: Use the best Task 3 retriever for final context selection.
+    reranked_results = cross_encoder_retrieve(
+        question,
+        top_k=1
+    )
+
+    if not reranked_results:
+        return {
+            "answer": REFUSAL_MESSAGE,
+            "refused": True,
+            "similarity": similarity,
+            "document_id": None
+        }
+
+    best_result = reranked_results[0]
+    document_id = best_result["doc_id"]
+
+    # Step 4: Generate an answer from the selected document only.
     context = DOC_LOOKUP[document_id]
 
     generated_answer = generate_grounded_answer(
@@ -186,7 +210,7 @@ if __name__ == "__main__":
     print("Retrieved document:", result["document_id"])
 
     if result["similarity"] is not None:
-        print("Similarity:", round(result["similarity"], 4))
+        print("Dense cosine similarity:", round(result["similarity"], 4))
 
     print("Refused:", result["refused"])
     print("Answer:", result["answer"])

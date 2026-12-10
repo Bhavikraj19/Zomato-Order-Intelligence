@@ -1,3 +1,4 @@
+
 import json
 import sys
 from pathlib import Path
@@ -22,7 +23,7 @@ THRESHOLDS = [0.25, 0.30, 0.35, 0.40, 0.45, 0.50]
 
 
 # --------------------------------------------------
-# LOAD EVALUATION QUESTIONS
+# LOAD QUESTIONS
 # --------------------------------------------------
 
 with open(GOLDEN_PATH, "r", encoding="utf-8") as file:
@@ -34,13 +35,28 @@ with open(OOS_PATH, "r", encoding="utf-8") as file:
 assert len(golden_questions) == 16
 assert len(oos_questions) == 8
 
+near_count = sum(
+    item["category"] == "near-domain"
+    for item in oos_questions
+)
+
+far_count = sum(
+    item["category"] == "far-domain"
+    for item in oos_questions
+)
+
+assert near_count >= 3
+assert far_count >= 3
+
 print("\n===== PART D - TASK 4: THRESHOLD EVALUATION =====")
 print("In-scope questions:", len(golden_questions))
 print("Out-of-scope questions:", len(oos_questions))
+print("Near-domain OOS:", near_count)
+print("Far-domain OOS:", far_count)
 
 
 # --------------------------------------------------
-# CALCULATE DENSE SIMILARITY SCORES
+# CALCULATE INDIVIDUAL SIMILARITY SCORES
 # --------------------------------------------------
 
 def get_similarity(question):
@@ -54,28 +70,37 @@ def get_similarity(question):
 
 print("\nCalculating in-scope similarity scores...")
 
-in_scope_scores = []
+in_scope_details = []
 
 for item in golden_questions:
     score = get_similarity(item["question"])
-    in_scope_scores.append(score)
 
-print("In-scope scores calculated:", len(in_scope_scores))
+    in_scope_details.append({
+        "question": item["question"],
+        "similarity": score
+    })
+
+print("In-scope scores calculated:", len(in_scope_details))
 
 
 print("\nCalculating out-of-scope similarity scores...")
 
-oos_scores = []
+oos_details = []
 
 for item in oos_questions:
     score = get_similarity(item["question"])
-    oos_scores.append(score)
 
-print("Out-of-scope scores calculated:", len(oos_scores))
+    oos_details.append({
+        "category": item["category"],
+        "question": item["question"],
+        "similarity": score
+    })
+
+print("Out-of-scope scores calculated:", len(oos_details))
 
 
 # --------------------------------------------------
-# EVALUATE ALL THRESHOLDS
+# EVALUATE THRESHOLDS
 # --------------------------------------------------
 
 evaluation_results = []
@@ -93,25 +118,25 @@ print("-" * 66)
 
 for threshold in THRESHOLDS:
 
-    # In-scope questions should pass the threshold.
     golden_answered = sum(
-        score is not None and score >= threshold
-        for score in in_scope_scores
+        item["similarity"] is not None
+        and item["similarity"] >= threshold
+        for item in in_scope_details
     )
 
-    # Out-of-scope questions should be refused.
     oos_refused = sum(
-        score is None or score < threshold
-        for score in oos_scores
+        item["similarity"] is None
+        or item["similarity"] < threshold
+        for item in oos_details
     )
 
-    in_scope_share = golden_answered / len(golden_questions)
-    oos_refused_share = oos_refused / len(oos_questions)
+    in_scope_share = golden_answered / len(in_scope_details)
+    oos_refused_share = oos_refused / len(oos_details)
 
     combined_correct = (
         golden_answered + oos_refused
     ) / (
-        len(golden_questions) + len(oos_questions)
+        len(in_scope_details) + len(oos_details)
     )
 
     result = {
@@ -135,7 +160,6 @@ for threshold in THRESHOLDS:
 
 # --------------------------------------------------
 # SELECT BEST THRESHOLD
-# Highest combined score; ties go to lower threshold.
 # --------------------------------------------------
 
 best_result = sorted(
@@ -150,6 +174,36 @@ best_threshold = best_result["threshold"]
 
 
 # --------------------------------------------------
+# ADD INDIVIDUAL DECISIONS AT SELECTED THRESHOLD
+# --------------------------------------------------
+
+for item in in_scope_details:
+    score = item["similarity"]
+
+    item["decision"] = (
+        "answered"
+        if score is not None and score >= best_threshold
+        else "refused"
+    )
+
+    item["expected_decision"] = "answered"
+    item["correct"] = item["decision"] == item["expected_decision"]
+
+
+for item in oos_details:
+    score = item["similarity"]
+
+    item["decision"] = (
+        "refused"
+        if score is None or score < best_threshold
+        else "answered"
+    )
+
+    item["expected_decision"] = "refused"
+    item["correct"] = item["decision"] == item["expected_decision"]
+
+
+# --------------------------------------------------
 # SAVE RESULTS
 # --------------------------------------------------
 
@@ -157,11 +211,18 @@ OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 THRESHOLD_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 output = {
-    "total_in_scope": len(golden_questions),
-    "total_out_of_scope": len(oos_questions),
+    "total_in_scope": len(in_scope_details),
+    "total_out_of_scope": len(oos_details),
+    "near_domain_oos": near_count,
+    "far_domain_oos": far_count,
     "threshold_results": evaluation_results,
     "selected_threshold": best_threshold,
-    "selection_rule": "Highest combined correct behaviour; ties select lower threshold."
+    "selection_rule": (
+        "Highest combined correct behaviour; "
+        "ties select lower threshold."
+    ),
+    "in_scope_question_details": in_scope_details,
+    "oos_question_details": oos_details
 }
 
 with open(OUTPUT_PATH, "w", encoding="utf-8") as file:
@@ -172,6 +233,22 @@ with open(THRESHOLD_PATH, "w", encoding="utf-8") as file:
         {"threshold": best_threshold},
         file,
         indent=2
+    )
+
+
+# --------------------------------------------------
+# PRINT INDIVIDUAL OOS DECISIONS
+# --------------------------------------------------
+
+print("\n===== INDIVIDUAL OOS RESULTS =====")
+
+for item in oos_details:
+    print(
+        f"\nCategory: {item['category']}"
+        f"\nQuestion: {item['question']}"
+        f"\nSimilarity: {item['similarity']}"
+        f"\nDecision: {item['decision']}"
+        f"\nCorrect: {item['correct']}"
     )
 
 

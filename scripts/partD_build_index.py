@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import chromadb
 from sentence_transformers import SentenceTransformer
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
 # --------------------------------------------------
@@ -33,10 +34,83 @@ print("Documents loaded:", len(documents))
 
 
 # --------------------------------------------------
-# 3. PREPARE INDEXED TEXT AND METADATA
+# 3. DOCUMENT LENGTH ANALYSIS
 # --------------------------------------------------
 
-indexed_texts = []
+original_texts = [item["text"] for item in documents]
+
+indexed_texts = [
+    f'{item["doc_id"]}: {item["text"]}'
+    for item in documents
+]
+
+longest_original = max(len(text) for text in original_texts)
+longest_indexed = max(len(text) for text in indexed_texts)
+
+print("\n===== DOCUMENT LENGTH ANALYSIS =====")
+print("Longest original policy text:", longest_original, "characters")
+print("Longest indexed string:", longest_indexed, "characters")
+
+
+# --------------------------------------------------
+# 4. RECURSIVE CHARACTER SPLITTER TEST
+# --------------------------------------------------
+
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=300,
+    chunk_overlap=0
+)
+
+original_chunks = [
+    splitter.split_text(text)
+    for text in original_texts
+]
+
+indexed_chunks = [
+    splitter.split_text(text)
+    for text in indexed_texts
+]
+
+original_chunk_counts = [len(chunks) for chunks in original_chunks]
+indexed_chunk_counts = [len(chunks) for chunks in indexed_chunks]
+
+print("\n===== RECURSIVE CHARACTER SPLITTER TEST =====")
+print("Chunk size: 300 characters")
+print("Chunk overlap: 0")
+
+print(
+    "Original policy documents with one chunk:",
+    sum(count == 1 for count in original_chunk_counts),
+    "/",
+    len(documents)
+)
+
+print(
+    "Indexed strings with one chunk:",
+    sum(count == 1 for count in indexed_chunk_counts),
+    "/",
+    len(documents)
+)
+
+print("Original policy chunk counts:", original_chunk_counts)
+print("Indexed string chunk counts:", indexed_chunk_counts)
+
+if all(count == 1 for count in original_chunk_counts):
+    print("Result: All original policies remain single chunks.")
+
+if all(count == 1 for count in indexed_chunk_counts):
+    print("Result: All indexed strings remain single chunks.")
+
+print(
+    "Observation: Splitting these short, self-contained policy documents "
+    "would unnecessarily divide their context."
+)
+
+
+# --------------------------------------------------
+# 5. PREPARE INDEXED TEXT AND METADATA
+# --------------------------------------------------
+
 document_ids = []
 metadatas = []
 
@@ -51,11 +125,7 @@ for item in documents:
 
     category = parts[1]
 
-    # Required indexed string
-    indexed_text = f"{doc_id}: {text}"
-
     document_ids.append(doc_id)
-    indexed_texts.append(indexed_text)
 
     metadatas.append({
         "doc_id": doc_id,
@@ -66,11 +136,11 @@ for item in documents:
 assert len(indexed_texts) == len(documents)
 assert len(set(document_ids)) == len(document_ids)
 
-print("Indexed strings prepared:", len(indexed_texts))
+print("\nIndexed strings prepared:", len(indexed_texts))
 
 
 # --------------------------------------------------
-# 4. LOAD LOCAL SENTENCE EMBEDDING MODEL
+# 6. LOAD LOCAL SENTENCE EMBEDDING MODEL
 # --------------------------------------------------
 
 print("\nLoading sentence embedding model...")
@@ -84,7 +154,7 @@ print("Embedding model loaded successfully.")
 
 
 # --------------------------------------------------
-# 5. GENERATE NORMALIZED DOCUMENT EMBEDDINGS
+# 7. GENERATE NORMALIZED DOCUMENT EMBEDDINGS
 # --------------------------------------------------
 
 print("\nGenerating document embeddings...")
@@ -102,7 +172,6 @@ assert embeddings.ndim == 2
 assert embeddings.shape[0] == len(documents)
 assert embeddings.shape[1] == expected_dimension
 
-# Verify every embedding has unit length
 embedding_norms = np.linalg.norm(embeddings, axis=1)
 
 assert np.allclose(
@@ -117,7 +186,7 @@ print("All document embeddings have unit length.")
 
 
 # --------------------------------------------------
-# 6. CREATE PERSISTENT CHROMA DATABASE
+# 8. CREATE PERSISTENT CHROMA DATABASE
 # --------------------------------------------------
 
 DB_PATH.mkdir(parents=True, exist_ok=True)
@@ -126,7 +195,6 @@ client = chromadb.PersistentClient(
     path=str(DB_PATH)
 )
 
-# Delete the old collection when rebuilding
 existing_collections = client.list_collections()
 
 existing_names = {
@@ -138,7 +206,6 @@ if COLLECTION_NAME in existing_names:
     client.delete_collection(name=COLLECTION_NAME)
     print("Previous collection deleted.")
 
-# Create cosine similarity collection
 collection = client.create_collection(
     name=COLLECTION_NAME,
     metadata={"hnsw:space": "cosine"}
@@ -148,7 +215,7 @@ print("New Chroma collection created.")
 
 
 # --------------------------------------------------
-# 7. STORE DOCUMENTS, EMBEDDINGS AND METADATA
+# 9. STORE DOCUMENTS, EMBEDDINGS AND METADATA
 # --------------------------------------------------
 
 collection.add(
@@ -162,7 +229,7 @@ print("Documents stored successfully.")
 
 
 # --------------------------------------------------
-# 8. VERIFY STORED DOCUMENT COUNT
+# 10. VERIFY STORED DOCUMENT COUNT
 # --------------------------------------------------
 
 stored_count = collection.count()
@@ -173,7 +240,7 @@ print("\nStored document count:", stored_count)
 
 
 # --------------------------------------------------
-# 9. TEST CATEGORY-FILTERED RETRIEVAL
+# 11. TEST CATEGORY-FILTERED RETRIEVAL
 # --------------------------------------------------
 
 test_query = "How long does a refund take?"
@@ -211,7 +278,7 @@ for doc_id, result_text, distance in zip(
 
 
 # --------------------------------------------------
-# 10. FINAL RESULT
+# 12. FINAL RESULT
 # --------------------------------------------------
 
 print("\n======================================")
