@@ -8,3 +8,5 @@ sentence-transformers
 chromadb
 rank-bm25
 langchain-text-splitters
+uvicorn
+fastapi
