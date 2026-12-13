@@ -1,0 +1,31 @@
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zomato-order-intelligence"
+version = "1.0.0"
+description = "Delivery-time prediction, cancellation-risk prediction, and customer support assistant"
+readme = "README.md"
+requires-python = ">=3.12"
+
+
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn",
+    "torch",
+    "transformers",
+    "sentence-transformers",
+    "chromadb",
+    "rank-bm25",
+    "langchain-text-splitters",
+    "fastapi",
+    "uvicorn"
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*", "guardrails*", "src*"]

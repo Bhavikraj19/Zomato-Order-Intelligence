@@ -30,3 +30,4 @@ logs/predictions.jsonl
 .vscode/
 .DS_Store
 Thumbs.db
+*.egg-info/
