@@ -1,0 +1,691 @@
+{
+    "audit_scope": "CSV columns and JSON keys only",
+    "data_values_inspected": false,
+    "files": {
+        "anomaly_truth.csv": [
+            {
+                "field": "order_id",
+                "classification": "quasi_identifier"
+            }
+        ],
+        "city_delay_summary.csv": [
+            {
+                "field": "city",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "total_orders",
+                "classification": "general"
+            },
+            {
+                "field": "delayed_orders",
+                "classification": "general"
+            },
+            {
+                "field": "percentage_above_60",
+                "classification": "general"
+            }
+        ],
+        "city_weather_summary.csv": [
+            {
+                "field": "city",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "weather",
+                "classification": "general"
+            },
+            {
+                "field": "mean_delivery_time",
+                "classification": "general"
+            },
+            {
+                "field": "order_count",
+                "classification": "general"
+            },
+            {
+                "field": "cancellation_rate",
+                "classification": "general"
+            }
+        ],
+        "customers.csv": [
+            {
+                "field": "customer_id",
+                "classification": "direct_identifier"
+            },
+            {
+                "field": "city",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "monthly_orders",
+                "classification": "general"
+            },
+            {
+                "field": "avg_order_value_inr",
+                "classification": "general"
+            },
+            {
+                "field": "promo_share",
+                "classification": "general"
+            },
+            {
+                "field": "late_night_share",
+                "classification": "general"
+            }
+        ],
+        "golden_set.json": [
+            {
+                "field": "expected_doc_id",
+                "classification": "general"
+            },
+            {
+                "field": "question",
+                "classification": "general"
+            }
+        ],
+        "help_center.json": [
+            {
+                "field": "doc_id",
+                "classification": "general"
+            },
+            {
+                "field": "text",
+                "classification": "general"
+            }
+        ],
+        "interactions.csv": [
+            {
+                "field": "user_id",
+                "classification": "direct_identifier"
+            },
+            {
+                "field": "restaurant_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "rating",
+                "classification": "general"
+            }
+        ],
+        "oos_questions.json": [
+            {
+                "field": "category",
+                "classification": "general"
+            },
+            {
+                "field": "question",
+                "classification": "general"
+            }
+        ],
+        "orders.csv": [
+            {
+                "field": "order_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "customer_id",
+                "classification": "direct_identifier"
+            },
+            {
+                "field": "restaurant_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "order_ts",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "city",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "items",
+                "classification": "general"
+            },
+            {
+                "field": "order_value_inr",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "distance_km",
+                "classification": "general"
+            },
+            {
+                "field": "prep_time_min",
+                "classification": "general"
+            },
+            {
+                "field": "rider_load",
+                "classification": "general"
+            },
+            {
+                "field": "weather",
+                "classification": "general"
+            },
+            {
+                "field": "payment_mode",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "promo_used",
+                "classification": "general"
+            },
+            {
+                "field": "delivery_time_min",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "cancelled",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "refund_issued",
+                "classification": "target_or_outcome"
+            }
+        ],
+        "orders_cleaned.csv": [
+            {
+                "field": "order_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "customer_id",
+                "classification": "direct_identifier"
+            },
+            {
+                "field": "restaurant_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "order_ts",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "city",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "items",
+                "classification": "general"
+            },
+            {
+                "field": "order_value_inr",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "distance_km",
+                "classification": "general"
+            },
+            {
+                "field": "prep_time_min",
+                "classification": "general"
+            },
+            {
+                "field": "rider_load",
+                "classification": "general"
+            },
+            {
+                "field": "weather",
+                "classification": "general"
+            },
+            {
+                "field": "payment_mode",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "promo_used",
+                "classification": "general"
+            },
+            {
+                "field": "delivery_time_min",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "cancelled",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "refund_issued",
+                "classification": "target_or_outcome"
+            }
+        ],
+        "restaurants.csv": [
+            {
+                "field": "restaurant_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "cuisine",
+                "classification": "general"
+            },
+            {
+                "field": "rating",
+                "classification": "general"
+            },
+            {
+                "field": "avg_prep_min",
+                "classification": "general"
+            },
+            {
+                "field": "price_tier",
+                "classification": "general"
+            }
+        ],
+        "test.csv": [
+            {
+                "field": "order_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "customer_id",
+                "classification": "direct_identifier"
+            },
+            {
+                "field": "restaurant_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "order_ts",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "city",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "items",
+                "classification": "general"
+            },
+            {
+                "field": "order_value_inr",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "distance_km",
+                "classification": "general"
+            },
+            {
+                "field": "prep_time_min",
+                "classification": "general"
+            },
+            {
+                "field": "rider_load",
+                "classification": "general"
+            },
+            {
+                "field": "weather",
+                "classification": "general"
+            },
+            {
+                "field": "payment_mode",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "promo_used",
+                "classification": "general"
+            },
+            {
+                "field": "delivery_time_min",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "cancelled",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "refund_issued",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "is_value_outlier",
+                "classification": "target_or_outcome"
+            }
+        ],
+        "test_imputed.csv": [
+            {
+                "field": "order_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "customer_id",
+                "classification": "direct_identifier"
+            },
+            {
+                "field": "restaurant_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "order_ts",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "city",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "items",
+                "classification": "general"
+            },
+            {
+                "field": "order_value_inr",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "distance_km",
+                "classification": "general"
+            },
+            {
+                "field": "prep_time_min",
+                "classification": "general"
+            },
+            {
+                "field": "rider_load",
+                "classification": "general"
+            },
+            {
+                "field": "weather",
+                "classification": "general"
+            },
+            {
+                "field": "payment_mode",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "promo_used",
+                "classification": "general"
+            },
+            {
+                "field": "delivery_time_min",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "cancelled",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "refund_issued",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "is_value_outlier",
+                "classification": "target_or_outcome"
+            }
+        ],
+        "tickets.csv": [
+            {
+                "field": "ticket_id",
+                "classification": "general"
+            },
+            {
+                "field": "text",
+                "classification": "general"
+            },
+            {
+                "field": "category",
+                "classification": "general"
+            }
+        ],
+        "train.csv": [
+            {
+                "field": "order_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "customer_id",
+                "classification": "direct_identifier"
+            },
+            {
+                "field": "restaurant_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "order_ts",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "city",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "items",
+                "classification": "general"
+            },
+            {
+                "field": "order_value_inr",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "distance_km",
+                "classification": "general"
+            },
+            {
+                "field": "prep_time_min",
+                "classification": "general"
+            },
+            {
+                "field": "rider_load",
+                "classification": "general"
+            },
+            {
+                "field": "weather",
+                "classification": "general"
+            },
+            {
+                "field": "payment_mode",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "promo_used",
+                "classification": "general"
+            },
+            {
+                "field": "delivery_time_min",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "cancelled",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "refund_issued",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "is_value_outlier",
+                "classification": "target_or_outcome"
+            }
+        ],
+        "train_imputed.csv": [
+            {
+                "field": "order_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "customer_id",
+                "classification": "direct_identifier"
+            },
+            {
+                "field": "restaurant_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "order_ts",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "city",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "items",
+                "classification": "general"
+            },
+            {
+                "field": "order_value_inr",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "distance_km",
+                "classification": "general"
+            },
+            {
+                "field": "prep_time_min",
+                "classification": "general"
+            },
+            {
+                "field": "rider_load",
+                "classification": "general"
+            },
+            {
+                "field": "weather",
+                "classification": "general"
+            },
+            {
+                "field": "payment_mode",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "promo_used",
+                "classification": "general"
+            },
+            {
+                "field": "delivery_time_min",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "cancelled",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "refund_issued",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "is_value_outlier",
+                "classification": "target_or_outcome"
+            }
+        ],
+        "train_merged.csv": [
+            {
+                "field": "order_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "customer_id",
+                "classification": "direct_identifier"
+            },
+            {
+                "field": "restaurant_id",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "order_ts",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "city",
+                "classification": "quasi_identifier"
+            },
+            {
+                "field": "items",
+                "classification": "general"
+            },
+            {
+                "field": "order_value_inr",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "distance_km",
+                "classification": "general"
+            },
+            {
+                "field": "prep_time_min",
+                "classification": "general"
+            },
+            {
+                "field": "rider_load",
+                "classification": "general"
+            },
+            {
+                "field": "weather",
+                "classification": "general"
+            },
+            {
+                "field": "payment_mode",
+                "classification": "sensitive_operational"
+            },
+            {
+                "field": "promo_used",
+                "classification": "general"
+            },
+            {
+                "field": "delivery_time_min",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "cancelled",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "refund_issued",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "is_value_outlier",
+                "classification": "target_or_outcome"
+            },
+            {
+                "field": "cuisine",
+                "classification": "general"
+            },
+            {
+                "field": "rating",
+                "classification": "general"
+            },
+            {
+                "field": "avg_prep_min",
+                "classification": "general"
+            },
+            {
+                "field": "price_tier",
+                "classification": "general"
+            },
+            {
+                "field": "_merge_restaurant",
+                "classification": "general"
+            },
+            {
+                "field": "monthly_orders",
+                "classification": "general"
+            },
+            {
+                "field": "avg_order_value_inr",
+                "classification": "general"
+            },
+            {
+                "field": "promo_share",
+                "classification": "general"
+            },
+            {
+                "field": "late_night_share",
+                "classification": "general"
+            },
+            {
+                "field": "_merge_customer",
+                "classification": "general"
+            }
+        ]
+    },
+    "summary": {
+        "files_audited": 17,
+        "fields_audited": 160,
+        "classification_counts": {
+            "quasi_identifier": 34,
+            "general": 77,
+            "direct_identifier": 9,
+            "sensitive_operational": 14,
+            "target_or_outcome": 26
+        }
+    }
+}

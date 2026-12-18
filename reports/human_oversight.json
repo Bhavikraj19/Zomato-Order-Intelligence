@@ -1,0 +1,38 @@
+{
+    "dataset": "Held-out test data",
+    "total_orders": 2392,
+    "cancellation_threshold": 0.12,
+    "high_risk_threshold": 0.3,
+    "risk_bands": {
+        "low": {
+            "orders": 2061,
+            "orders_per_1000": 861.62,
+            "actual_cancellations": 75,
+            "cancellation_rate": 0.0364,
+            "human_action": "Routine monitoring; no additional intervention."
+        },
+        "medium": {
+            "orders": 260,
+            "orders_per_1000": 108.7,
+            "actual_cancellations": 48,
+            "cancellation_rate": 0.1846,
+            "human_action": "Monitor order status and consider a support check."
+        },
+        "high": {
+            "orders": 71,
+            "orders_per_1000": 29.68,
+            "actual_cancellations": 34,
+            "cancellation_rate": 0.4789,
+            "human_action": "Prioritize human review and consider proactive customer assistance."
+        }
+    },
+    "overall_metrics": {
+        "actual_cancellations": 157,
+        "flagged_orders": 331,
+        "false_negatives": 75,
+        "false_positives": 249,
+        "total_cost_inr": 12735.0,
+        "cost_per_1000_orders_inr": 5324.0
+    },
+    "oversight_policy": "Risk scores support human decision-making. No automatic punitive action is permitted."
+}
