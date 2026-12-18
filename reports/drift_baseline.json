@@ -1,0 +1,58 @@
+[
+    {
+        "feature": "items",
+        "type": "numeric",
+        "ks_statistic": 0.008047658862876284,
+        "ks_pvalue": 0.9996196957539176,
+        "psi": 0.000743791914791719,
+        "drift_detected": false
+    },
+    {
+        "feature": "order_value_inr",
+        "type": "numeric",
+        "ks_statistic": 0.013273411371237387,
+        "ks_pvalue": 0.8861135851211139,
+        "psi": 0.0016764768022166237,
+        "drift_detected": false
+    },
+    {
+        "feature": "distance_km",
+        "type": "numeric",
+        "ks_statistic": 0.014176842691299318,
+        "ks_pvalue": 0.847073375807622,
+        "psi": 0.0030851763832063805,
+        "drift_detected": false
+    },
+    {
+        "feature": "prep_time_min",
+        "type": "numeric",
+        "ks_statistic": 0.014360506265292283,
+        "ks_pvalue": 0.832381302490443,
+        "psi": 0.0029712681535189437,
+        "drift_detected": false
+    },
+    {
+        "feature": "rider_load",
+        "type": "numeric",
+        "ks_statistic": 0.0047686569240801835,
+        "ks_pvalue": 0.999999999992189,
+        "psi": 0.0008990021621271846,
+        "drift_detected": false
+    },
+    {
+        "feature": "promo_used",
+        "type": "numeric",
+        "ks_statistic": 0.008047658862876172,
+        "ks_pvalue": 0.9996196957539176,
+        "psi": 0.0,
+        "drift_detected": false
+    },
+    {
+        "feature": "weather",
+        "type": "categorical",
+        "ks_statistic": null,
+        "ks_pvalue": null,
+        "psi": 0.0006816978559502705,
+        "drift_detected": false
+    }
+]
