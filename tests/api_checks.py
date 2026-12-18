@@ -139,6 +139,21 @@ def main():
         assert support_response.status_code == 200
         assert support_response.json()["refused"] is True
 
+        # 6. Monitoring metrics checks
+        metrics_response = client.get("/metrics")
+
+        assert metrics_response.status_code == 200
+
+        monitoring = metrics_response.json()
+
+        assert monitoring["total_requests"] == 16
+        assert monitoring["total_errors"] == 2
+        assert monitoring["eta_predictions"] == 5
+        assert monitoring["cancel_predictions"] == 5
+        assert monitoring["support_requests"] == 1
+
+        print("PASS: Structured monitoring metrics verified")
+
     # Test results
     print("PASS: Basic API endpoints")
     print("PASS: Five ETA predictions match offline model")

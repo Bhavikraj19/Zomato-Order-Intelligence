@@ -1,14 +1,17 @@
 
 import json
 import sys
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.monitoring import metrics, log_event
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,6 +79,9 @@ async def lifespan(app: FastAPI):
     with open(CANCEL_THRESHOLD_PATH, "r", encoding="utf-8") as file:
         cancel_threshold = float(json.load(file)["threshold"])
 
+    log_event("models_loaded", eta_model="ElasticNet",
+              cancel_model="Logistic Regression")
+
     yield
 
 
@@ -92,6 +98,49 @@ app = FastAPI(
 
 
 # -----------------------------
+# Structured request logging
+# -----------------------------
+
+@app.middleware("http")
+async def monitor_requests(request: Request, call_next):
+    start_time = time.perf_counter()
+
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+
+    except Exception as exc:
+        status_code = 500
+
+        metrics.record_request(request.url.path, status_code)
+
+        log_event(
+            "http_request_error",
+            method=request.method,
+            endpoint=request.url.path,
+            status_code=status_code,
+            error_type=type(exc).__name__,
+        )
+        raise
+
+    duration_ms = round(
+        (time.perf_counter() - start_time) * 1000, 2
+    )
+
+    metrics.record_request(request.url.path, status_code)
+
+    log_event(
+        "http_request",
+        method=request.method,
+        endpoint=request.url.path,
+        status_code=status_code,
+        duration_ms=duration_ms,
+    )
+
+    return response
+
+
+# -----------------------------
 # Basic endpoints
 # -----------------------------
 
@@ -105,6 +154,10 @@ def root():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+@app.get("/metrics")
+def get_metrics():
+    return metrics.snapshot()
 
 
 @app.get("/info")
@@ -141,6 +194,8 @@ def predict_eta(request: OrderRequest):
 
     prediction = float(eta_model.predict(row)[0])
 
+    metrics.record_prediction("eta")
+
     return {
         "eta_minutes": round(prediction, 4),
         "model_version": "eta_pipeline_v1"
@@ -162,6 +217,8 @@ def predict_cancel_risk(request: OrderRequest):
     probability = float(
         cancel_model.predict_proba(row)[0][1]
     )
+
+    metrics.record_prediction("cancel")
 
     return {
         "cancel_probability": round(probability, 6),
@@ -189,6 +246,8 @@ def support_ask(request: SupportRequest):
 
     # Input guard
     if input_decision["blocked"]:
+        metrics.record_prediction("support")
+
         return {
             "answer": "I cannot help with that request.",
             "refused": True,
@@ -201,6 +260,8 @@ def support_ask(request: SupportRequest):
 
     # Content policy
     if policy_decision["handled"]:
+        metrics.record_prediction("support")
+
         return {
             "answer": sanitize_output(policy_decision["response"]),
             "refused": policy_decision["category"] != "self_harm",
@@ -216,6 +277,8 @@ def support_ask(request: SupportRequest):
     from app.answer import answer
 
     result = answer(question)
+
+    metrics.record_prediction("support")
 
     return {
         "answer": sanitize_output(result["answer"]),
