@@ -1,7 +1,7 @@
+﻿
+# Part E â€“ Verification Log
 
-# Part E – Verification Log
-
-## Task 1 – FastAPI Verification
+## Task 1 â€“ FastAPI Verification
 
 **Date:** 13 December 2026
 
@@ -63,3 +63,40 @@ PASS: Invalid input rejected with HTTP 422
 PASS: Prompt injection blocked
 ALL API CHECKS PASSED
 ```
+
+## Task 2 - Docker Verification
+
+**Date:** 20 December 2026
+
+### Docker Environment
+
+- Docker CLI is not installed or available on this Windows machine.
+- Command `docker --version` could not execute.
+- Docker image build and container execution could not be performed.
+
+### Docker Deliverables
+
+- `Dockerfile` created using Python 3.12 slim.
+- `.dockerignore` created to exclude unnecessary files.
+- Trained model files are included in the Docker build context.
+
+### Verification Status
+
+- Dockerfile and .dockerignore created: PASS
+- Docker image build: NOT EXECUTED (Docker unavailable)
+- Container execution: NOT EXECUTED (Docker unavailable)
+- Local Uvicorn verification: PASS
+
+
+### Local Uvicorn Verification
+
+- API started successfully using Uvicorn on port 8000.
+- ETA and cancellation models loaded successfully.
+- GET / returned HTTP 200.
+- GET /health returned {"status": "ok"}.
+- Swagger UI at /docs opened successfully.
+- All seven API endpoints were visible.
+
+Result: PASS
+
+
